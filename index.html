@@ -1,427 +1,88 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Спорт Сахалина</title>
-    <script src="https://api-maps.yandex.ru/2.1/?apikey=9b0d78bd-a1ab-43a8-b25d-6a819e5a6493&lang=ru_RU"></script>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        html, body, #map { width: 100%; height: 100%; }
-
-        /* ---------- БУРГЕР-КНОПКА (только на мобильных) ---------- */
-        .toggle-panel-btn {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            z-index: 2000;
-            background: #007bff;
-            border: none;
-            color: #fff;
-            font-size: 32px;
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
-            cursor: pointer;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-            transition: background 0.2s, transform 0.2s;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            line-height: 1;
-            touch-action: manipulation;
-        }
-        .toggle-panel-btn:hover { background: #0056b3; }
-        .toggle-panel-btn:active { transform: scale(0.95); }
-
-        /* ---------- СТЕКЛЯННАЯ ПАНЕЛЬ ---------- */
-        .glass-panel {
-            position: absolute; top: 20px; left: 20px; z-index: 1000;
-            width: 360px; background: rgba(45,50,55,0.88); backdrop-filter: blur(16px);
-            border-radius: 36px; padding: 20px 22px; color: #f0f3f8; font-family: system-ui;
-            max-height: calc(100vh - 40px);
-            display: flex; flex-direction: column;
-            overflow-y: auto;
-            transition: transform 0.3s ease, opacity 0.3s ease;
-        }
-        .glass-panel::-webkit-scrollbar { width: 4px; }
-        .glass-panel::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 4px; }
-
-        .glass-title { font-size: 1.8rem; font-weight: 700; margin-bottom: 0.25rem; }
-        .glass-sub { font-size: 0.85rem; margin-bottom: 1.2rem; border-left: 3px solid #86d46b; padding-left: 10px; }
-
-        /* ---------- ВКЛАДКИ ---------- */
-        .tabs {
-            display: flex;
-            gap: 6px;
-            margin-bottom: 14px;
-            background: rgba(255,255,255,0.1);
-            border-radius: 60px;
-            padding: 4px;
-        }
-        .tab-btn {
-            flex: 1;
-            background: transparent;
-            border: none;
-            padding: 10px 8px;
-            border-radius: 60px;
-            font-size: 14px;
-            font-weight: 600;
-            color: #b0c8c0;
-            cursor: pointer;
-            transition: background 0.2s, color 0.2s;
-        }
-        .tab-btn.active {
-            background: #86d46b;
-            color: #1a3c2c;
-        }
-        .tab-btn:hover:not(.active) {
-            background: rgba(255,255,255,0.1);
-        }
-
-        /* ---------- ФИЛЬТРЫ ---------- */
-        .filter-group {
-            display: block;
-        }
-        .filter-group.hidden {
-            display: none;
-        }
-
-        .glass-input, .glass-select {
-            width: 100%; padding: 12px 16px; background: rgba(255,255,255,0.9);
-            border: none; border-radius: 60px; font-size: 14px; margin-bottom: 12px; outline: none;
-        }
-        .glass-select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235b6e5c' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; }
-
-        .reset-btn {
-            width: 100%; background: #86d46b; border: none; border-radius: 60px;
-            padding: 12px; font-weight: 600; cursor: pointer; margin-top: 4px; color: #1a3c2c;
-        }
-        .org-count {
-            text-align: center; margin-top: 14px; padding-top: 10px;
-            font-size: 13px; border-top: 1px solid rgba(255,255,255,0.1);
-        }
-        .disclaimer { font-size: 10px; text-align: center; margin-top: 12px; opacity: 0.7; }
-
-        /* ---------- СПИСОК ОРГАНИЗАЦИЙ ---------- */
-        .org-list-container {
-            margin-top: 12px;
-            max-height: 300px;
-            overflow-y: auto;
-            border-top: 1px solid rgba(255,255,255,0.1);
-            padding-top: 10px;
-        }
-        .org-list-container::-webkit-scrollbar { width: 4px; }
-        .org-list-container::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 4px; }
-
-        .org-list-item {
-            background: rgba(255,255,255,0.06);
-            border-radius: 12px;
-            padding: 10px 14px;
-            margin-bottom: 8px;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-        .org-list-item:hover {
-            background: rgba(255,255,255,0.15);
-        }
-        .org-list-item .org-name {
-            font-weight: 600;
-            font-size: 13px;
-            color: #fff;
-        }
-        .org-list-item .org-address {
-            font-size: 11px;
-            color: #b0c8c0;
-            margin: 2px 0 4px;
-        }
-        .org-list-item .org-phone {
-            font-size: 11px;
-            color: #86d46b;
-        }
-        .org-list-item .org-phone a {
-            color: #86d46b;
-            text-decoration: none;
-        }
-        .org-list-item .org-phone a:hover {
-            text-decoration: underline;
-        }
-        .org-list-item .org-sports {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 4px;
-            margin-top: 4px;
-        }
-        .org-list-item .org-sports span {
-            background: rgba(255,255,255,0.15);
-            padding: 1px 8px;
-            border-radius: 30px;
-            font-size: 10px;
-            color: #d4e8d0;
-        }
-
-        /* ---------- БЛОК ФЕДЕРАЦИЙ ---------- */
-        .federations-block {
-            margin-top: 16px;
-            border-top: 1px solid rgba(255,255,255,0.15);
-            padding-top: 14px;
-        }
-        .federations-toggle {
-            background: #86d46b;
-            border: none;
-            border-radius: 60px;
-            padding: 14px 20px;
-            width: 100%;
-            text-align: center;
-            font-size: 18px;
-            font-weight: 700;
-            color: #1a3c2c;
-            cursor: pointer;
-            transition: background 0.2s, transform 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            letter-spacing: 0.5px;
-        }
-        .federations-toggle:hover { background: #6dbd5a; }
-        .federations-toggle:active { transform: scale(0.98); }
-        .federations-toggle .arrow {
-            transition: transform 0.25s;
-            display: inline-block;
-            font-size: 20px;
-        }
-        .federations-toggle.open .arrow { transform: rotate(90deg); }
-        .federations-toggle .fed-count {
-            font-weight: 400;
-            font-size: 16px;
-            background: rgba(0,0,0,0.15);
-            padding: 0 12px;
-            border-radius: 30px;
-        }
-        .federations-list {
-            max-height: 0;
-            overflow: hidden;
-            transition: max-height 0.4s ease;
-        }
-        .federations-list.open { max-height: 600px; overflow-y: auto; }
-
-        .federation-item {
-            background: rgba(255,255,255,0.08);
-            border-radius: 16px;
-            padding: 14px 16px;
-            margin-top: 10px;
-            transition: background 0.2s;
-        }
-        .federation-item:hover { background: rgba(255,255,255,0.15); }
-        .federation-item .f-name { font-weight: 600; font-size: 14px; color: #fff; }
-        .federation-item .f-sports { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 8px; }
-        .federation-item .f-sports span { background: rgba(255,255,255,0.15); padding: 2px 10px; border-radius: 30px; font-size: 11px; color: #d4e8d0; }
-        .federation-item .f-contacts { font-size: 12px; color: #b0c8c0; display: flex; flex-wrap: wrap; gap: 8px 16px; }
-        .federation-item .f-contacts a { color: #86d46b; text-decoration: none; }
-        .federation-item .f-contacts a:hover { text-decoration: underline; }
-
-        /* ---------- БАЛУН ---------- */
-        .balloon-card {
-            position: relative;
-            min-width: 400px; max-width: 460px;
-            background: #ffffff; border-radius: 28px; overflow: hidden;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
-            font-family: system-ui, -apple-system, sans-serif;
-        }
-        .balloon-card.local .balloon-header { border-top: 4px solid #28a745; }
-        .balloon-card.regional .balloon-header { border-top: 4px solid #007bff; }
-        .balloon-card.private .balloon-header { border-top: 4px solid #dc3545; background: #fff5f5; }
-        .balloon-card.object .balloon-header { border-top: 4px solid #fd7e14; background: #fff8ee; }
-
-        .balloon-close-btn {
-            position: absolute;
-            top: 12px;
-            right: 16px;
-            background: rgba(0,0,0,0.05);
-            border: none;
-            font-size: 24px;
-            line-height: 1;
-            cursor: pointer;
-            color: #555;
-            padding: 6px 12px;
-            border-radius: 30px;
-            transition: background 0.2s;
-            z-index: 20;
-            font-weight: 300;
-        }
-        .balloon-close-btn:hover { background: rgba(0,0,0,0.15); }
-        .balloon-close-btn:active { background: rgba(0,0,0,0.25); }
-
-        .balloon-header { padding: 18px 22px; border-bottom: 1px solid #eef2f6; background: #fafcff; }
-        .balloon-header h3 { font-size: 18px; font-weight: 700; color: #1a2e2a; margin:0; line-height:1.3; }
-        .balloon-header h3 small { font-size:13px; font-weight:400; color:#6c757d; }
-
-        .balloon-body { padding: 18px 22px 22px; }
-        .balloon-body .info-row { display: flex; align-items: flex-start; gap:12px; margin-bottom:12px; font-size:14px; color:#2d3e3a; }
-        .balloon-body .info-icon { width:22px; text-align:center; font-size:18px; flex-shrink:0; }
-        .balloon-body .info-text { line-height:1.5; word-break:break-word; }
-        .balloon-body .info-text a { color:#1a7a5a; text-decoration:none; border-bottom:1px dashed #b3d9c9; }
-        .balloon-body .info-text a:hover { border-bottom:1px solid #1a7a5a; }
-        .sports-section { margin-top:14px; padding-top:14px; border-top:1px solid #e6edec; }
-        .sports-label { font-size:11px; font-weight:600; color:#6b8a7c; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px; }
-        .sports-badge { background:#eef4ff; border-radius:40px; padding:4px 14px; font-size:12px; font-weight:500; color:#1e3f6e; display:inline-block; margin:3px 6px 3px 0; }
-
-        /* ---------- АДАПТИВ ДЛЯ ТЕЛЕФОНОВ ---------- */
-        @media (max-width: 550px) {
-            .toggle-panel-btn {
-                display: flex;
-                top: 16px;
-                right: 16px;
-                width: 48px;
-                height: 48px;
-                font-size: 26px;
-            }
-            .glass-panel {
-                width: calc(100% - 20px);
-                left: 10px;
-                top: 10px;
-                padding: 14px 16px;
-                max-height: calc(100vh - 20px);
-                border-radius: 28px;
-            }
-            .glass-panel.hidden {
-                transform: translateX(-110%);
-                opacity: 0;
-                pointer-events: none;
-            }
-            .glass-title { font-size: 1.4rem; }
-            .glass-sub { font-size: 0.75rem; margin-bottom: 1rem; }
-            .glass-input, .glass-select { padding: 10px 14px; font-size: 13px; margin-bottom: 10px; }
-            .reset-btn { padding: 10px; font-size: 14px; }
-            .org-list-container { max-height: 200px; }
-            .balloon-card { min-width: 0; width: 90vw; max-width: 340px; border-radius: 20px; margin: 0 auto; }
-            .balloon-header { padding: 12px 16px; }
-            .balloon-header h3 { font-size: 15px; }
-            .balloon-header h3 small { font-size: 11px; }
-            .balloon-body { padding: 12px 16px 16px; }
-            .balloon-body .info-row { font-size: 12px; gap: 8px; margin-bottom: 8px; }
-            .balloon-body .info-icon { font-size: 15px; width: 18px; }
-            .sports-badge { font-size: 10px; padding: 3px 10px; }
-            .sports-label { font-size: 10px; }
-            .balloon-close-btn { font-size: 28px; padding: 8px 14px; top: 6px; right: 10px; }
-            .federations-toggle { font-size: 16px; padding: 12px 16px; }
-            .federation-item { padding: 10px 12px; }
-            .federation-item .f-name { font-size: 13px; }
-            .federation-item .f-sports span { font-size: 10px; padding: 2px 8px; }
-            .federation-item .f-contacts { font-size: 11px; gap: 4px 10px; }
-            .tab-btn { font-size: 12px; padding: 8px 4px; }
-        }
-    </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Спорт Сахалина</title>
+<script src="https://api-maps.yandex.ru/2.1/?apikey=9b0d78bd-a1ab-43a8-b25d-6a819e5a6493&lang=ru_RU"></script>
+<style>*{margin:0;padding:0;box-sizing:border-box}html,body,#map{width:100%;height:100%}
+.toggle-panel-btn{position:fixed;top:20px;right:20px;z-index:2000;background:#007bff;border:none;color:#fff;font-size:32px;width:56px;height:56px;border-radius:50%;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.3);transition:background .2s,transform .2s;display:none;align-items:center;justify-content:center;line-height:1;touch-action:manipulation}
+.toggle-panel-btn:hover{background:#0056b3}.toggle-panel-btn:active{transform:scale(.95)}
+.glass-panel{position:absolute;top:20px;left:20px;z-index:1000;width:360px;background:rgba(45,50,55,.88);backdrop-filter:blur(16px);border-radius:36px;padding:20px 22px;color:#f0f3f8;font-family:system-ui;max-height:calc(100vh - 40px);display:flex;flex-direction:column;overflow-y:auto;transition:transform .3s,opacity .3s}
+.glass-panel::-webkit-scrollbar{width:4px}.glass-panel::-webkit-scrollbar-thumb{background:rgba(255,255,255,.3);border-radius:4px}
+.glass-title{font-size:1.8rem;font-weight:700;margin-bottom:.25rem}.glass-sub{font-size:.85rem;margin-bottom:1.2rem;border-left:3px solid #86d46b;padding-left:10px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;background:rgba(255,255,255,.1);border-radius:60px;padding:4px}.tab-btn{flex:1;background:0 0;border:none;padding:10px 8px;border-radius:60px;font-size:14px;font-weight:600;color:#b0c8c0;cursor:pointer;transition:background .2s,color .2s}.tab-btn.active{background:#86d46b;color:#1a3c2c}.tab-btn:hover:not(.active){background:rgba(255,255,255,.1)}
+.filter-group{display:block}.filter-group.hidden{display:none}
+.glass-input,.glass-select{width:100%;padding:12px 16px;background:rgba(255,255,255,.9);border:none;border-radius:60px;font-size:14px;margin-bottom:12px;outline:0}
+.glass-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235b6e5c' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
+.reset-btn{width:100%;background:#86d46b;border:none;border-radius:60px;padding:12px;font-weight:600;cursor:pointer;margin-top:4px;color:#1a3c2c}
+.org-count{text-align:center;margin-top:14px;padding-top:10px;font-size:13px;border-top:1px solid rgba(255,255,255,.1)}
+.disclaimer{font-size:10px;text-align:center;margin-top:12px;opacity:.7}
+.org-list-container{margin-top:12px;max-height:300px;overflow-y:auto;border-top:1px solid rgba(255,255,255,.1);padding-top:10px}
+.org-list-container::-webkit-scrollbar{width:4px}.org-list-container::-webkit-scrollbar-thumb{background:rgba(255,255,255,.3);border-radius:4px}
+.org-list-item{background:rgba(255,255,255,.06);border-radius:12px;padding:10px 14px;margin-bottom:8px;cursor:pointer;transition:background .2s}.org-list-item:hover{background:rgba(255,255,255,.15)}.org-list-item .org-name{font-weight:600;font-size:13px;color:#fff}.org-list-item .org-address{font-size:11px;color:#b0c8c0;margin:2px 0 4px}.org-list-item .org-phone{font-size:11px;color:#86d46b}.org-list-item .org-phone a{color:#86d46b;text-decoration:none}.org-list-item .org-phone a:hover{text-decoration:underline}.org-list-item .org-sports{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.org-list-item .org-sports span{background:rgba(255,255,255,.15);padding:1px 8px;border-radius:30px;font-size:10px;color:#d4e8d0}
+.federations-block{margin-top:16px;border-top:1px solid rgba(255,255,255,.15);padding-top:14px}
+.federations-toggle{background:#86d46b;border:none;border-radius:60px;padding:14px 20px;width:100%;text-align:center;font-size:18px;font-weight:700;color:#1a3c2c;cursor:pointer;transition:background .2s,transform .2s;display:flex;align-items:center;justify-content:center;gap:10px;letter-spacing:.5px}
+.federations-toggle:hover{background:#6dbd5a}.federations-toggle:active{transform:scale(.98)}.federations-toggle .arrow{transition:transform .25s;display:inline-block;font-size:20px}.federations-toggle.open .arrow{transform:rotate(90deg)}.federations-toggle .fed-count{font-weight:400;font-size:16px;background:rgba(0,0,0,.15);padding:0 12px;border-radius:30px}
+.federations-list{max-height:0;overflow:hidden;transition:max-height .4s}.federations-list.open{max-height:600px;overflow-y:auto}
+.federation-item{background:rgba(255,255,255,.08);border-radius:16px;padding:14px 16px;margin-top:10px;transition:background .2s}.federation-item:hover{background:rgba(255,255,255,.15)}.federation-item .f-name{font-weight:600;font-size:14px;color:#fff}.federation-item .f-sports{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 8px}.federation-item .f-sports span{background:rgba(255,255,255,.15);padding:2px 10px;border-radius:30px;font-size:11px;color:#d4e8d0}.federation-item .f-contacts{font-size:12px;color:#b0c8c0;display:flex;flex-wrap:wrap;gap:8px 16px}.federation-item .f-contacts a{color:#86d46b;text-decoration:none}.federation-item .f-contacts a:hover{text-decoration:underline}
+.balloon-card{position:relative;min-width:400px;max-width:460px;background:#fff;border-radius:28px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.15);font-family:system-ui}
+.balloon-card.local .balloon-header{border-top:4px solid #28a745}
+.balloon-card.regional .balloon-header{border-top:4px solid #007bff}
+.balloon-card.private .balloon-header{border-top:4px solid #dc3545;background:#fff5f5}
+.balloon-card.object .balloon-header{border-top:4px solid #fd7e14;background:#fff8ee}
+.balloon-close-btn{position:absolute;top:12px;right:16px;background:rgba(0,0,0,.05);border:none;font-size:24px;line-height:1;cursor:pointer;color:#555;padding:6px 12px;border-radius:30px;transition:background .2s;z-index:20;font-weight:300}.balloon-close-btn:hover{background:rgba(0,0,0,.15)}.balloon-close-btn:active{background:rgba(0,0,0,.25)}
+.balloon-header{padding:18px 22px;border-bottom:1px solid #eef2f6;background:#fafcff}.balloon-header h3{font-size:18px;font-weight:700;color:#1a2e2a;margin:0;line-height:1.3}.balloon-header h3 small{font-size:13px;font-weight:400;color:#6c757d}
+.balloon-body{padding:18px 22px 22px}.balloon-body .info-row{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;font-size:14px;color:#2d3e3a}.balloon-body .info-icon{width:22px;text-align:center;font-size:18px;flex-shrink:0}.balloon-body .info-text{line-height:1.5;word-break:break-word}.balloon-body .info-text a{color:#1a7a5a;text-decoration:none;border-bottom:1px dashed #b3d9c9}.balloon-body .info-text a:hover{border-bottom:1px solid #1a7a5a}
+.sports-section{margin-top:14px;padding-top:14px;border-top:1px solid #e6edec}.sports-label{font-size:11px;font-weight:600;color:#6b8a7c;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}.sports-badge{background:#eef4ff;border-radius:40px;padding:4px 14px;font-size:12px;font-weight:500;color:#1e3f6e;display:inline-block;margin:3px 6px 3px 0}
+@media(max-width:550px){.toggle-panel-btn{display:flex;top:16px;right:16px;width:48px;height:48px;font-size:26px}.glass-panel{width:calc(100% - 20px);left:10px;top:10px;padding:14px 16px;max-height:calc(100vh - 20px);border-radius:28px}.glass-panel.hidden{transform:translateX(-110%);opacity:0;pointer-events:none}.glass-title{font-size:1.4rem}.glass-sub{font-size:.75rem;margin-bottom:1rem}.glass-input,.glass-select{padding:10px 14px;font-size:13px;margin-bottom:10px}.reset-btn{padding:10px;font-size:14px}.org-list-container{max-height:200px}.balloon-card{min-width:0;width:90vw;max-width:340px;border-radius:20px;margin:0 auto}.balloon-header{padding:12px 16px}.balloon-header h3{font-size:15px}.balloon-header h3 small{font-size:11px}.balloon-body{padding:12px 16px 16px}.balloon-body .info-row{font-size:12px;gap:8px;margin-bottom:8px}.balloon-body .info-icon{font-size:15px;width:18px}.sports-badge{font-size:10px;padding:3px 10px}.sports-label{font-size:10px}.balloon-close-btn{font-size:28px;padding:8px 14px;top:6px;right:10px}.federations-toggle{font-size:16px;padding:12px 16px}.federation-item{padding:10px 12px}.federation-item .f-name{font-size:13px}.federation-item .f-sports span{font-size:10px;padding:2px 8px}.federation-item .f-contacts{font-size:11px;gap:4px 10px}.tab-btn{font-size:12px;padding:8px 4px}}
+</style>
 </head>
 <body>
 <div id="map"></div>
-
-<!-- Бургер-кнопка (только на мобильных) -->
 <button id="togglePanelBtn" class="toggle-panel-btn" aria-label="Показать меню">☰</button>
-
 <div class="glass-panel" id="mainPanel">
-    <div class="glass-title">Спорт рядом</div>
-    <div class="glass-sub">Найдите подходящую секцию или площадку</div>
-
-    <!-- Вкладки -->
-    <div class="tabs" id="tabContainer">
-        <button class="tab-btn active" data-tab="orgs">Спортивные организации</button>
-        <button class="tab-btn" data-tab="objects">Объекты спорта</button>
-    </div>
-
-    <!-- Фильтры для организаций -->
-    <div id="orgFilters" class="filter-group">
-        <input type="text" id="searchInput" class="glass-input" placeholder="Поиск по названию или адресу...">
-        <select id="levelFilter" class="glass-select">
-            <option value="all">Все типы учреждений</option>
-            <option value="local">Муниципальные</option>
-            <option value="regional">Областные</option>
-            <option value="private">Частные</option>
-        </select>
-        <select id="sportFilter" class="glass-select">
-            <option value="all">Все виды спорта</option>
-        </select>
-        <button id="resetBtn" class="reset-btn">Сбросить всё</button>
-        <div id="orgCount" class="org-count">Найдено на карте: 0</div>
-
-        <!-- Список организаций -->
-        <div id="orgList" class="org-list-container"></div>
-
-        <div class="federations-block">
-            <button id="federationsToggle" class="federations-toggle">
-                <span class="arrow">▶</span> Федерации
-                <span class="fed-count" id="fedCount">0</span>
-            </button>
-            <div id="federationsList" class="federations-list"></div>
-        </div>
-    </div>
-
-    <!-- Фильтры для объектов спорта -->
-    <div id="objectFilters" class="filter-group hidden">
-        <input type="text" id="objectSearchInput" class="glass-input" placeholder="Поиск по адресу...">
-        <select id="objectTypeFilter" class="glass-select">
-            <option value="all">Все типы площадок</option>
-            <option value="стадион">Стадион</option>
-            <option value="спортзал">Спортзал</option>
-            <option value="бассейн">Бассейн</option>
-            <option value="каток">Каток</option>
-            <option value="лыжная трасса">Лыжная трасса</option>
-            <option value="площадка">Площадка (уличная)</option>
-        </select>
-        <select id="objectSportFilter" class="glass-select">
-            <option value="all">Все виды спорта</option>
-        </select>
-        <button id="resetObjectBtn" class="reset-btn">Сбросить всё</button>
-        <div id="objectCount" class="org-count">Найдено объектов: 0</div>
-    </div>
-
-    <div class="disclaimer">⚠️ Информация носит справочный характер. Перед занятиями проконсультируйтесь с врачом.</div>
+<div class="glass-title">Спорт рядом</div>
+<div class="glass-sub">Найдите подходящую секцию или площадку</div>
+<div class="tabs" id="tabContainer"><button class="tab-btn active" data-tab="orgs">Спортивные организации</button><button class="tab-btn" data-tab="objects">Спортивные площадки</button></div>
+<div id="orgFilters" class="filter-group">
+<input type="text" id="searchInput" class="glass-input" placeholder="Поиск по названию или адресу...">
+<select id="levelFilter" class="glass-select"><option value="all">Все типы учреждений</option><option value="local">Муниципальные</option><option value="regional">Областные</option><option value="private">Частные</option></select>
+<select id="sportFilter" class="glass-select"><option value="all">Все виды спорта</option></select>
+<button id="resetBtn" class="reset-btn">Сбросить всё</button>
+<div id="orgCount" class="org-count">Найдено на карте: 0</div>
+<div id="orgList" class="org-list-container"></div>
+<div class="federations-block"><button id="federationsToggle" class="federations-toggle"><span class="arrow">▶</span> Федерации <span class="fed-count" id="fedCount">0</span></button><div id="federationsList" class="federations-list"></div></div>
 </div>
-
+<div id="objectFilters" class="filter-group hidden">
+<input type="text" id="objectSearchInput" class="glass-input" placeholder="Поиск по адресу...">
+<select id="objectTypeFilter" class="glass-select">
+  <option value="all">Все типы площадок</option>
+  <option value="Площадка с тренажерами">Площадка с тренажерами</option>
+  <option value="Универсальная спортивная площадка">Универсальная спортивная площадка</option>
+  <option value="Корт">Корт</option>
+  <option value="Скейт-парк">Скейт-парк</option>
+  <option value="Стадион">Стадион</option>
+  <option value="Скейт-площадка">Скейт-площадка</option>
+  <option value="Памп-трэк">Памп-трэк</option>
+</select>
+<button id="resetObjectBtn" class="reset-btn">Сбросить всё</button>
+<div id="objectCount" class="org-count">Найдено площадок: 0</div>
+</div>
+<div class="disclaimer">⚠️ Информация носит справочный характер. Перед занятиями проконсультируйтесь с врачом.</div>
+</div>
 <script>
-    // ---------- ЕДИНЫЙ НАДЁЖНЫЙ ОБРАБОТЧИК БУРГЕРА (для мобильных) ----------
-    (function() {
-        const toggleBtn = document.getElementById('togglePanelBtn');
-        const panel = document.getElementById('mainPanel');
-        if (toggleBtn && panel) {
-            function togglePanel(e) {
-                e.preventDefault();
-                panel.classList.toggle('hidden');
-                toggleBtn.textContent = panel.classList.contains('hidden') ? '☰' : '✕';
-                // Небольшая вибрация для отклика (опционально)
-                if (navigator.vibrate) navigator.vibrate(20);
-            }
-            // Обработка и клика, и тача (для мобильных)
-            toggleBtn.addEventListener('click', togglePanel);
-            toggleBtn.addEventListener('touchstart', togglePanel, { passive: false });
-        }
-    })();
-
-    // ---------- СЛОВАРЬ ВИДОВ СПОРТА ----------
-    const SPORT_TYPES = {
-        'health':'Оздоровительная гимнастика','billiards':'Бильярд','chess':'Шахматы','handball':'Гандбол','gym':'Тренажерный зал','yoga':'Йога','crossfit':'Кроссфит','wrestling':'Спортивная борьба','judo':'Дзюдо',
-        'taekwondo':'Тхэквондо','pool':'Бассейн','gymnastics':'Художественная гимнастика','football':'Футбол','volleyball':'Волейбол',
-        'basketball':'Баскетбол','fitness':'Фитнес','hockey':'Хоккей','badminton':'Бадминтон','horsing':'Верховая езда','table tennis':'Настольный теннис',
-        'shooting':'Стрелковые','tennis':'Теннис','fencing':'Фехтование','karate':'Каратэ','kio':'Киокусинкай','snowboarding':'Сноуборд','Skiing':'Горные лыжи',
-        'downhill':'Горный велосипед','box':'Бокс','f skating':'Фигурное катание','weightlifting':'Тяжёлая атлетика','kickboxing':'Кикбоксинг',
-        'ski r':'Лыжные гонки','biathlon':'Биатлон','ski jumping':'Прыжки с трамплина','curling':'Кёрлинг','athletics':'Лёгкая атлетика',
-        'airplane':'Самолётный спорт','parachuting':'Парашютный спорт','motorcycle':'Мотоспорт','aeromodelling':'Авиамоделизм','organization':'Организация мероприятий',
-        'bat':'Батут','go':'Го','backgammon':'Нарды','painball':'Пейнтбол','rugby':'Регби','airsoft':'Страйкбол','urban':'Городошный спорт',
-        'grappling':'Грепплинг','breik':'Брейк-данс','dance':'Танцы','swimming':'Плавание','sambo':'Самбо','kendo':'Кендо','mma':'ММА',
-        'pankr':'Панкратион','fight':'Рукопашный бой','savat':'Сават','ssireum':'Ссирым','aikido':'Айкидо','kor':'Борьба корэш','jujutsu':'Джиу-джитсу',
-        'kudo':'Кудо','kyokushin':'Киокушин','cycling':'Велоспорт','rolling':'Ролики','extreme-sports':'Экстрим'
-    };
-
+// ---------- ОБРАБОТЧИК БУРГЕРА ----------
+document.addEventListener('DOMContentLoaded',function(){var b=document.getElementById('togglePanelBtn'),p=document.getElementById('mainPanel');if(b&&p){b.addEventListener('click',function(e){e.preventDefault();p.classList.toggle('hidden');b.textContent=p.classList.contains('hidden')?'☰':'✕';});}});
+// ---------- СЛОВАРЬ ВИДОВ СПОРТА ----------
+const SPORT_TYPES={'health':'Оздоровительная гимнастика','billiards':'Бильярд','chess':'Шахматы','handball':'Гандбол','gym':'Тренажерный зал','pol':'Водное поло','jumpin':'Прыжки в воду','sinx':'Синхронное плавание','yoga':'Йога','crossfit':'Кроссфит','wrestling':'Спортивная борьба','judo':'Дзюдо','taekwondo':'Тхэквондо','pool':'Бассейн','gymnastics':'Художественная гимнастика','football':'Футбол','volleyball':'Волейбол','basketball':'Баскетбол','fitness':'Фитнес','hockey':'Хоккей','badminton':'Бадминтон','horsing':'Верховая езда','table tennis':'Настольный теннис','shooting':'Стрелковые','tennis':'Теннис','fencing':'Фехтование','karate':'Каратэ','kio':'Киокусинкай','snowboarding':'Сноуборд','Skiing':'Горные лыжи','downhill':'Горный велосипед','box':'Бокс','f skating':'Фигурное катание','weightlifting':'Тяжёлая атлетика','kickboxing':'Кикбоксинг','ski r':'Лыжные гонки','biathlon':'Биатлон','ski jumping':'Прыжки с трамплина','curling':'Кёрлинг','athletics':'Лёгкая атлетика','airplane':'Самолётный спорт','parachuting':'Парашютный спорт','motorcycle':'Мотоспорт','aeromodelling':'Авиамоделизм','organization':'Организация мероприятий','bat':'Батут','go':'Го','backgammon':'Нарды','paintball':'Пейнтбол','rugby':'Регби','airsoft':'Страйкбол','urban':'Городошный спорт','grappling':'Грепплинг','breik':'Брейк-данс','dance':'Танцы','swimming':'Плавание','sambo':'Самбо','kendo':'Кендо','mma':'ММА','pankr':'Панкратион','fight':'Рукопашный бой','savat':'Сават','ssireum':'Ссирым','aikido':'Айкидо','kor':'Борьба корэш','jujutsu':'Джиу-джитсу','kudo':'Кудо','kyokushin':'Киокушин','cycling':'Велоспорт','rolling':'Ролики','extreme-sports':'Экстрим'};
     // ---------- ДАННЫЕ ОРГАНИЗАЦИЙ (полный массив из вашего файла) ----------
     const features = [
         // ===== МУНИЦИПАЛЬНЫЕ =====
         {type:"Feature",id:"mun1",geometry:{type:"Point",coordinates:[46.953131,142.758209]},properties:{name:"МАУ ДО СШОР по греко-римской борьбе города Южно-Сахалинска",level:"local",sportType:["taekwondo","wrestling","judo"],phone:"+7 (4242) 72-00-68",email:"",website:"http://www.xn--80abf7bkbdf1bw.xn--p1acf/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Горького 7/1",president:"Глухов В.А.",position:"Директор"}},
         {type:"Feature",id:"mun2",geometry:{type:"Point",coordinates:[47.050627,142.723910]},properties:{name:"МАУ ДО СШОР по греко-римской борьбе города Южно-Сахалинска",level:"local",sportType:["taekwondo","wrestling","judo"],phone:"+7 (4242) 72-00-68",email:"",website:"http://www.xn--80abf7bkbdf1bw.xn--p1acf/",websiteText:"Официальный сайт",address:"пл.р. Ново-Александровск, пер. Александра Матросова 13",president:"Глухов В.А.",position:"Директор"}},
-        {type:"Feature",id:"mun3",geometry:{type:"Point",coordinates:[46.960414,142.754864]},properties:{name:"МАУ ДО СШ по плаванью города Южно-Сахалинска",level:"local",sportType:["pool","gymnastics"],phone:"+7 (4242) 22-79-65",email:"swimmingschool65@mail.ru",website:"https://swimming-school.yuzhno-sakh.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, Коммунистический проспект 3",president:"Завязкина Е.И.",position:"Директор"}},
-        {type:"Feature",id:"mun4",geometry:{type:"Point",coordinates:[46.952782,142.723578]},properties:{name:"МАУ Спорт",level:"local",sportType:["football","volleyball","basketball","fitness"],phone:"+7 (4242) 51-54-36",email:"sportsakh@mail.ru",website:"https://mausport.yuzhno-sakh.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Деповская 1",president:"Каркула Э.Н.",position:"Директор"}},
-        {type:"Feature",id:"mun12",geometry:{type:"Point",coordinates:[47.017796,142.713582]},properties:{name:"МАУ Спорт",level:"local",sportType:["football","volleyball","basketball","fitness"],phone:"+7 (4242) 51-54-36",email:"sportsakh@mail.ru",website:"https://mausport.yuzhno-sakh.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Дружбы 73",president:"Каркула Э.Н.",position:"Директор"}},
-        {type:"Feature",id:"mun13",geometry:{type:"Point",coordinates:[47.054845,142.731170]},properties:{name:"МАУ Спорт",level:"local",sportType:["football","volleyball","basketball","fitness"],phone:"+7 (4242) 51-54-36",email:"sportsakh@mail.ru",website:"https://mausport.yuzhno-sakh.ru/",websiteText:"Официальный сайт",address:"пл. р. Ново-Александровск, Железнодорожный пер. 12/1",president:"Каркула Э.Н.",position:"Директор"}},
+        {type:"Feature",id:"mun3",geometry:{type:"Point",coordinates:[46.960414,142.754864]},properties:{name:"МАУ ДО СШ по плаванью города Южно-Сахалинска",level:"local",sportType:["swimming","gymnastics","pool"],phone:"+7 (4242) 22-79-65",email:"swimmingschool65@mail.ru",website:"https://swimming-school.yuzhno-sakh.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, Коммунистический проспект 3",president:"Завязкина Е.И.",position:"Директор"}},
+        {type:"Feature",id:"mun4",geometry:{type:"Point",coordinates:[46.952782,142.723578]},properties:{name:"МАУ Спорт",level:"local",sportType:["football","volleyball","basketball","fitness","box"],phone:"+7 (4242) 51-54-36",email:"sportsakh@mail.ru",website:"https://mausport.yuzhno-sakh.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Деповская 1",president:"Каркула Э.Н.",position:"Директор"}},
+        {type:"Feature",id:"mun12",geometry:{type:"Point",coordinates:[47.017796,142.713582]},properties:{name:"МАУ Спорт",level:"local",sportType:["football","volleyball","basketball","fitness","box"],phone:"+7 (4242) 51-54-36",email:"sportsakh@mail.ru",website:"https://mausport.yuzhno-sakh.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Дружбы 73",president:"Каркула Э.Н.",position:"Директор"}},
+        {type:"Feature",id:"mun13",geometry:{type:"Point",coordinates:[47.054845,142.731170]},properties:{name:"МАУ Спорт",level:"local",sportType:["football","volleyball","basketball","fitness","box"],phone:"+7 (4242) 51-54-36",email:"sportsakh@mail.ru",website:"https://mausport.yuzhno-sakh.ru/",websiteText:"Официальный сайт",address:"пл. р. Ново-Александровск, Железнодорожный пер. 12/1",president:"Каркула Э.Н.",position:"Директор"}},
         {type:"Feature",id:"mun5",geometry:{type:"Point",coordinates:[46.933754,142.733749]},properties:{name:"МАУ Спортивный город",level:"local",sportType:["football","hockey","badminton","volleyball","basketball","fitness","horsing","table tennis"],phone:"+7 (4242) 51-54-36",email:"sportgorod@bk.ru",website:"https://sportgorod.yuzhno-sakh.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Ленина 376",president:"Харченко К.И.",position:"Директор"}},
         {type:"Feature",id:"mun6",geometry:{type:"Point",coordinates:[46.962182,142.735656]},properties:{name:"МБУ ДО СШ игровых видов спорта г.Южно-Сахалинска",level:"local",sportType:["basketball","shooting","tennis","table tennis","hockey"],phone:"+7 (4242) XX-XX-XX",email:"dussh_ivs@mail.ru",website:"https://sakhsportschool.ru",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Курильская, 41",president:"Куряев А.Р.",position:"Директор"}},
         {type:"Feature",id:"mun7",geometry:{type:"Point",coordinates:[46.865266,142.875698]},properties:{name:"МАУ Дом культуры «Электрон»",level:"local",sportType:["health"],phone:"+7 (4242) 795-141 (доб.202)",email:"dkelektron@yandex.ru",website:"https://dk-elektron.yuzhno-sakh.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, жилой квартал Весточка, 2",president:"Сапрыкин Константин Леонидович",position:"Директор"}},
@@ -432,12 +93,12 @@
         // ===== ОБЛАСТНЫЕ =====
         {type:"Feature",id:"obl1",geometry:{type:"Point",coordinates:[46.935751,142.758965]},properties:{name:"Автономная некоммерческая организация «Профессиональный спортивный клуб «Сахалин»",level:"social",sportType:["football"],phone:"+7 (4242) 55-62-55",email:"psksakhalin@mail.ru",website:"https://oneteamsakhalin.com/all-news",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, улица Алексея Максимовича Горького, 29",president:"Стерничук Николай Николаевич",position:"Директор"}},
         {type:"Feature",id:"obl2",geometry:{type:"Point",coordinates:[46.953487,142.763129]},properties:{name:"Областное автономное учреждение «Спортивно-туристический комплекс «Горный воздух»",level:"regional",sportType:["snowboarding","Skiing","downhill"],phone:"+7 (4242) 51-11-10",email:"info@ski-gv.ru",website:"https://ski-gv.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, Горнолыжная улица, 3",president:"Марченко Александр Петрович",position:"Директор"}},
-        {type:"Feature",id:"obl3",geometry:{type:"Point",coordinates:[46.950906,142.730261]},properties:{name:"Государственное бюджетное учреждение дополнительного образования «Спортивная школа восточных видов единоборств Сахалинской области»",level:"regional",sportType:["fencing","karate","kio"],phone:"+7 (4242) 43-10-30",email:"karate@sakhsport.ru",website:"https://vve.sakhsport.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, улица Ленина, 254В",president:"Ким Ден Тхе (Леонид Александрович)",position:"Директор"}},
+        {type:"Feature",id:"obl3",geometry:{type:"Point",coordinates:[46.950906,142.730261]},properties:{name:"Государственное бюджетное учреждение дополнительного образования «Спортивная школа восточных видов единоборств Сахалинской области»",level:"regional",sportType:["fencing","karate","kio","taekwondo"],phone:"+7 (4242) 43-10-30",email:"karate@sakhsport.ru",website:"https://vve.sakhsport.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, улица Ленина, 254В",president:"Ким Ден Тхе (Леонид Александрович)",position:"Директор"}},
         {type:"Feature",id:"obl4a",geometry:{type:"Point",coordinates:[46.966901,142.738168]},properties:{name:"Государственное бюджетное учреждение дополнительного образования «Спортивная школа восточных видов единоборств Сахалинской области» (отделение)",level:"regional",sportType:["fencing","karate","kio"],phone:"+7 (4242) 43-10-30",email:"karate@sakhsport.ru",website:"https://vve.sakhsport.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, улица Мира, 70",president:"Ким Ден Тхе (Леонид Александрович)",position:"Директор"}},
-        {type:"Feature",id:"obl4",geometry:{type:"Point",coordinates:[46.909022,142.744831]},properties:{name:"Областное государственное автономное учреждение дополнительного образования «Спортивная школа водных видов спорта»",level:"regional",sportType:["pool","gym"],phone:"+7 (4242) 55-67-76",email:"ms.ogausshvvs@sakhalin.gov.ru",website:"https://aqua-sakh.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, проспект Мира, 470",president:"Мелешков Сергей Юрьевич",position:"Директор"}},
-        {type:"Feature",id:"obl4b",geometry:{type:"Point",coordinates:[46.962150,142.748791]},properties:{name:"Областное государственное автономное учреждение дополнительного образования «Спортивная школа водных видов спорта» (отделение)",level:"regional",sportType:["pool","gym"],phone:"+7 (4242) 55-67-76",email:"ms.ogausshvvs@sakhalin.gov.ru",website:"https://aqua-sakh.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Комсомольская, 137",president:"Мелешков Сергей Юрьевич",position:"Директор"}},
+        {type:"Feature",id:"obl4",geometry:{type:"Point",coordinates:[46.909022,142.744831]},properties:{name:"Областное государственное автономное учреждение дополнительного образования «Спортивная школа водных видов спорта»",level:"regional",sportType:["pol","sinx","pool","gym"],phone:"+7 (4242) 55-67-76",email:"ms.ogausshvvs@sakhalin.gov.ru",website:"https://aqua-sakh.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, проспект Мира, 470",president:"Мелешков Сергей Юрьевич",position:"Директор"}},
+        {type:"Feature",id:"obl4b",geometry:{type:"Point",coordinates:[46.962150,142.748791]},properties:{name:"Областное государственное автономное учреждение дополнительного образования «Спортивная школа водных видов спорта» (отделение)",level:"regional",sportType:["pol","sinx","pool","jumpin","gym"],phone:"+7 (4242) 55-67-76",email:"ms.ogausshvvs@sakhalin.gov.ru",website:"https://aqua-sakh.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Комсомольская, 137",president:"Мелешков Сергей Юрьевич",position:"Директор"}},
         {type:"Feature",id:"obl5",geometry:{type:"Point",coordinates:[46.935882,142.759456]},properties:{name:"Областное государственное автономное учреждение дополнительного образования «Спортивная школа «Кристалл»",level:"regional",sportType:["hockey","gym","box","f skating","weightlifting","kickboxing"],phone:"+7 (4242) 24-01-50",email:"ms.ogausshk@sakhalin.gov.ru",website:"https://ikristall.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, улица Алексея Максимовича Горького, 29",president:"Мелешков Сергей Юрьевич",position:"Директор"}},
-        {type:"Feature",id:"obl6",geometry:{type:"Point",coordinates:[46.953434,142.760418]},properties:{name:"Государственное бюджетное учреждение дополнительного образования «Спортивная школа по волейболу»",level:"regional",sportType:["volleyball"],phone:"+7 (4242) 24-88-55",email:"elvary-sakhalin@mail.ru",website:"https://sakh-volley.sakhalin.gov.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Алексея Максимовича Горького, 7/3",president:"Кирсанов Сергей Александрович",position:"Директор"}},
+        {type:"Feature",id:"obl6",geometry:{type:"Point",coordinates:[46.953434,142.760418]},properties:{name:"Государственное бюджетное учреждение дополнительного образования «Спортивная школа по волейболу»",level:"regional",sportType:["volleyball","gym"],phone:"+7 (4242) 24-88-55",email:"elvary-sakhalin@mail.ru",website:"https://sakh-volley.sakhalin.gov.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Алексея Максимовича Горького, 7/3",president:"Кирсанов Сергей Александрович",position:"Директор"}},
         {type:"Feature",id:"obl7",geometry:{type:"Point",coordinates:[46.951088,142.743261]},properties:{name:"Государственное бюджетное учреждение дополнительного образования «Спортивная школа самбо и дзюдо»",level:"regional",sportType:["judo","sambo"],phone:"+7 (4242) 43-64-52",email:"shkola.jsv@mail.ru",website:"https://shkola-jsv.shl.sportsng.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, Проспект Победы, д.50 - А",president:"Задорожный Эдуард Вячеславович",position:"Директор"}},
         {type:"Feature",id:"obl8",geometry:{type:"Point",coordinates:[46.951849,142.761354]},properties:{name:"Областное государственное автономное учреждение дополнительного образования «Спортивная школа «Сахалин»",level:"regional",sportType:["football","gymnastics"],phone:"+7 (4242) 72-03-30",email:"ms.ogausshs@sakhalin.gov.ru",website:"https://fcsakh.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, улица Алексея Максимовича Горького, 7",president:"Крючков Евгений Васильевич",position:"Директор"}},
         {type:"Feature",id:"obl9",geometry:{type:"Point",coordinates:[46.953108,142.762475]},properties:{name:"Государственное автономное учреждение дополнительного образования «Спортивная школа олимпийского резерва по горнолыжному спорту и сноуборду»",level:"regional",sportType:["snowboarding","Skiing"],phone:"+7 (4242) 55-91-91",email:"Sakh-alpineski@mail.ru",website:"https://snow65.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, улица Алексея Максимовича Горького, 7/4",president:"БЫКОВ ДМИТРИЙ ЛЕОНИДОВИЧ",position:"Директор"}},
@@ -450,7 +111,7 @@
         {type:"Feature",id:"obl13a",geometry:{type:"Point",coordinates:[46.967727,142.761503]},properties:{name:"Областное государственное автономное учреждение дополнительного образования «Спортивная школа по техническим видам спорта» (отделение)",level:"regional",sportType:["airplane","shooting","parachuting","motorcycle","horsing","aeromodelling"],phone:"+7 (4242) 45-80-20",email:"ctvs@sctvs.ru",website:"https://xn--b1a4abp.xn--p1ai/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Венская, 7",president:"ТРЕТЬЯКОВ ДМИТРИЙ ВЛАДИМИРОВИЧ",position:"Директор"}},
         // ===== ЧАСТНЫЕ =====
         {type:"Feature",id:"ch1",geometry:{type:"Point",coordinates:[46.937359,142.738544]},properties:{name:"X-Fit",level:"private",sportType:["pool","gym"],phone:"+7 (8) 45-80-20",email:"hotline@xfit.ru",website:"https://www.xfit.ru/club/yuzhno-sakhalinsk/xfit-yuzhno-sakhalinsk/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. А.О. Емельянова, 35А, корп. 2"}},
-        {type:"Feature",id:"ch2",geometry:{type:"Point",coordinates:[46.962716,142.759295]},properties:{name:"Гидрострой",level:"private",sportType:["tennis","gym"],phone:"+7 (4242) 39-13-37",email:"gsport@gidrostroy.com",website:"https://www.gsport.club/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, Алтайский пер., 11"}},
+        {type:"Feature",id:"ch2",geometry:{type:"Point",coordinates:[46.962716,142.759295]},properties:{name:"Гидрострой",level:"private",sportType:["tennis","gym","box","fitness"],phone:"+7 (4242) 39-13-37",email:"gsport@gidrostroy.com",website:"https://www.gsport.club/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, Алтайский пер., 11"}},
         {type:"Feature",id:"ch3",geometry:{type:"Point",coordinates:[46.967838,142.738032]},properties:{name:"Евро-Фит",level:"private",sportType:["gym"],phone:"+7 (4242) 46-21-11",email:"",website:"https://eurofit.korall-fc.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, просп. Мира, 66"}},
         {type:"Feature",id:"ch4",geometry:{type:"Point",coordinates:[46.908112,142.758136]},properties:{name:"Фитнес-центр «Дельфин»",level:"private",sportType:["gym"],phone:"+7 (4242) 45-07-01",email:"hotel@strawberryhills.ru",website:"https://strawberryhills.ru/fitness",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Солнечного Света, 2"}},
         {type:"Feature",id:"ch5",geometry:{type:"Point",coordinates:[46.957752,142.743251]},properties:{name:"Матисс",level:"private",sportType:["gym"],phone:"+7 (4242) 31-12-85",email:"",website:"https://spamatiss.center",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. имени Антона Буюклы, 10"}},
@@ -533,7 +194,6 @@
         {type:"Feature",id:"ch82",geometry:{type:"Point",coordinates:[47.026232,142.757561]},properties:{name:"Легион",level:"private",sportType:["painball","airsoft"],phone:"+7 (4242) 29‒89‒89",email:"",website:"www.club-legion.ru",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, Лесная улица, 1а"}},
         {type:"Feature",id:"ch83",geometry:{type:"Point",coordinates:[47.149411,142.76132]},properties:{name:"Oldskullz",level:"private",sportType:["painball","airsoft"],phone:"+7‒914‒759‒09‒60",email:"yuriykim.i65@gmail.com",website:"",websiteText:"Официальный сайт",address:""}},
         {type:"Feature",id:"ch84",geometry:{type:"Point",coordinates:[47.045590,142.723784]},properties:{name:"Буесть",level:"private",sportType:["fight"],phone:"+7‒914‒748‒97‒32",email:"",website:"",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ​Советская улица, 91 к1"}},
-        {type:"Feature",id:"ch85",geometry:{type:"Point",coordinates:[46.945425,142.748668]},properties:{name:"Ратник",level:"private",sportType:["fight"],phone:"+7‒914‒748‒97‒32",email:"",website:"",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ​Пограничная улица, 3"}},
         {type:"Feature",id:"ch86",geometry:{type:"Point",coordinates:[46.945425,142.748668]},properties:{name:"Ратник",level:"private",sportType:["fight"],phone:"+7‒914‒748‒97‒32",email:"",website:"",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ​Пограничная улица, 3"}},
         {type:"Feature",id:"ch87",geometry:{type:"Point",coordinates:[47.149411,142.76132]},properties:{name:"AirSoftclub65",level:"private",sportType:["airsoft"],phone:"+7‒924‒195‒14‒24",email:"",website:"",websiteText:"Официальный сайт",address:""}},
         // ===== ФЕДЕРАЦИИ (social) =====
@@ -599,470 +259,276 @@
         {type:"Feature",id:"s60",geometry:{type:"Point",coordinates:[46.967475,142.752521]},properties:{name:"Региональная общественная спортивная организация «Сахалинская федерация корейской национальной борьбы ссирым»",level:"social",sportType:["ssireum"],phone:"+7 (914) 755-88-95",email:"sakhalin@ssireum.ru",website:"https://ssireum.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Детская, д. 4"}}
     ];
 
-    // ---------- ДАННЫЕ ОБЪЕКТОВ СПОРТА ----------
-    const sportObjectsData = [
-        { id:"obj1", coords:[46.958000, 142.748000], type:"стадион", address:"ул. Спортивная, 1", name:"Стадион «Спартак»", covering:"Искусственный газон", schedule:"09:00–21:00", instructors:"Да (футбол, лёгкая атлетика)", sports: ["football", "athletics"] },
-        { id:"obj2", coords:[46.952000, 142.730000], type:"спортзал", address:"ул. Ленина, 42", name:"Зал «Олимп»", covering:"Паркет", schedule:"08:00–22:00", instructors:"Да (волейбол, баскетбол)", sports: ["volleyball", "basketball", "gym"] },
-        { id:"obj3", coords:[46.935000, 142.760000], type:"бассейн", address:"пр. Мира, 55", name:"Бассейн «Дельфин»", covering:"Вода", schedule:"07:00–22:00", instructors:"Да (плавание)", sports: ["pool", "swimming"] },
-        { id:"obj4", coords:[46.970000, 142.750000], type:"каток", address:"ул. Венская, 7", name:"Ледовый каток «Айсберг»", covering:"Лёд", schedule:"10:00–23:00", instructors:"Да (хоккей, фигурное катание)", sports: ["hockey", "f skating"] },
-        { id:"obj5", coords:[46.945000, 142.740000], type:"лыжная трасса", address:"ул. Горнолыжная, 3", name:"Трасса «Горный воздух»", covering:"Снег (искусственный)", schedule:"09:00–17:00", instructors:"Нет", sports: ["Skiing", "snowboarding"] },
-        { id:"obj6", coords:[46.910000, 142.750000], type:"площадка", address:"ул. Солнечная, 12", name:"Уличная площадка", covering:"Резиновая крошка", schedule:"Круглосуточно", instructors:"Нет", sports: ["basketball", "volleyball", "fitness"] },
-        { id:"obj7", coords:[46.965000, 142.730000], type:"стадион", address:"ул. Деповская, 2", name:"Стадион «Локомотив»", covering:"Натуральный газон", schedule:"08:00–20:00", instructors:"Да (футбол)", sports: ["football", "athletics"] },
-        { id:"obj8", coords:[46.940000, 142.745000], type:"спортзал", address:"ул. Горького, 15", name:"Зал единоборств", covering:"Татами", schedule:"10:00–22:00", instructors:"Да (самбо, дзюдо)", sports: ["judo", "sambo", "wrestling"] },
-        { id:"obj9", coords:[46.975000, 142.760000], type:"бассейн", address:"ул. Хабаровская, 8", name:"Аквапарк «Волна»", covering:"Вода", schedule:"10:00–21:00", instructors:"Да (плавание, аквааэробика)", sports: ["pool", "swimming", "fitness"] },
-        { id:"obj10", coords:[46.920000, 142.740000], type:"площадка", address:"пер. Короткий, 5", name:"Воркаут-площадка", covering:"Резиновое покрытие", schedule:"Круглосуточно", instructors:"Нет", sports: ["gym", "crossfit"] },
-        { id:"obj11", coords:[46.960000, 142.765000], type:"каток", address:"ул. Сахалинская, 3", name:"Каток с искусственным льдом", covering:"Лёд", schedule:"12:00–22:00", instructors:"Да (массовое катание)", sports: ["hockey", "f skating"] },
-        { id:"obj12", coords:[46.950000, 142.720000], type:"лыжная трасса", address:"ул. Трассовая, 10", name:"Лыжероллерная трасса", covering:"Асфальт (лето), снег (зима)", schedule:"06:00–20:00", instructors:"Нет", sports: ["ski r", "cycling", "rolling"] }
-    ];
+// ---------- ОТФИЛЬТРОВАННЫЙ МАССИВ ОБЪЕКТОВ СПОРТА (исправлены ошибки) ----------
+const sportObjectsData = [
+{id:"obj4", coords:[46.99234571392606,142.66948942481235], address:"ул.Садовая, д.19", types:["Универсальная спортивная площадка"]},
+{id:"obj6", coords:[46.93955942897088,142.74187956391532], address:"пр.Мира, д.284-Б", types:["Универсальная спортивная площадка"]},
+{id:"obj8", coords:[46.96559188757187,142.73422990380473], address:"ул.Сахалинская, д.32-А,34,36,38", types:["Универсальная спортивная площадка"]},
+{id:"obj9", coords:[47.017570814900466,142.71852580675318], address:"ул.2-я Пионерская, д.37,38,40,41,45-А", types:["Универсальная спортивная площадка"]},
+{id:"obj11", coords:[46.985194275040875,142.6767880872571], address:"ул.1-я Московская и ул.Рассветная", types:["Универсальная спортивная площадка"]},
+{id:"obj12", coords:[46.9417149332121,142.75010773598277], address:"ул.Комсомольская, д.278-Б", types:["Универсальная спортивная площадка"]},
+{id:"obj20", coords:[46.90774782776418,142.74707207339324], address:"ул.Усадебная, д.12", types:["Универсальная спортивная площадка"]},
+{id:"obj21", coords:[46.92204913740571,142.73857240019996], address:"ул.Авиационная, д.78", types:["Универсальная спортивная площадка"]},
+{id:"obj22", coords:[46.94717512353284,142.73090215338377], address:"ул.Ленина, д.288", types:["Универсальная спортивная площадка"]},
+{id:"obj23", coords:[46.93792439901995,142.7403399759407], address:"ул.Емельянова, д.33-В", types:["Универсальная спортивная площадка"]},
+{id:"obj24", coords:[46.985194275040875,142.6767880872571], address:"ул.1-я Московская и ул.Рассветная", types:["Универсальная спортивная площадка"]},
+{id:"obj26", coords:[47.01821179404478,142.71250665351042], address:"ул.Дружбы, д.103", types:["Универсальная спортивная площадка"]},
+{id:"obj27", coords:[46.94469343895057,142.72737954198072], address:"ул.Железнодорожная, д.91", types:["Корт"]},
+{id:"obj28", coords:[47.05432480864438,142.73177568255613], address:"пер.Железнодорожный, д.12-А", types:["Корт"]},
+{id:"obj30", coords:[46.932175745731485,142.752356026742], address:"ул.Комсомольская, д.300", types:["Корт"]},
+{id:"obj32", coords:[46.99482085774935,142.67458335285662], address:"ул.Ударная, д.43", types:["Корт"]},
+{id:"obj33", coords:[46.98559864684875,142.67576107191863], address:"ул.Монетная (южнее д.9) и ул. Рассветная", types:["Корт"]},
+{id:"obj35", coords:[46.961322585793795,142.7259982043381], address:"ул.Вокзальная, д.7,9", types:["Корт"]},
+{id:"obj36", coords:[47.014068922552646,142.71621082364265], address:"ул.Гайдука, д.5", types:["Корт"]},
+{id:"obj38", coords:[46.92386658036262,142.7389344984169], address:"ул.Авиационная, д.74-Б,76-Б; ул.Больничная, д.57", types:["Корт"]},
+{id:"obj40", coords:[47.1756673187306,142.7429336720582], address:"северо-восточнее пересечения ул. Центральная и ул. Школьная", types:["Корт"]},
+{id:"obj42", coords:[47.07766442599214,142.66905758916093], address:"ул.Советская, д.22", types:["Корт"]},
+{id:"obj43", coords:[46.94776233214846,142.74846203657947], address:"ул.Пограничная, д.18", types:["Корт"]},
+{id:"obj44", coords:[47.03135215438105,142.71902684447335], address:"ул.Науки, д.2", types:["Корт"]},
+{id:"obj45", coords:[46.95823591237468,142.75159562509435], address:"ул.Тихоокеанская, д.14-А", types:["Корт"]},
+{id:"obj47", coords:[47.053914188602754,142.7346831971282], address:"ул.30 лет Победы, д.7", types:["Корт"]},
+{id:"obj48", coords:[47.173569152426225,142.51604090462533], address:"ул.Горная, д.1-А", types:["Корт"]},
+{id:"obj50", coords:[46.98833184684595,142.74339501200865], address:"ул.Украинская, д.22, д.22-А", types:["Корт"]},
+{id:"obj51", coords:[47.128484780074956,142.75701228919465], address:"ул.Крайняя, д. 8-А", types:["Корт"]},
+{id:"obj59", coords:[46.90771248834,142.7356560612806], address:"ул.Южная, д.22, д.24; ул.Больничная, д.57", types:["Корт"]},
+{id:"obj60", coords:[46.92386658036262,142.7389344984169], address:"ул.Авиационная, д.74-Б,76-Б; ул.Больничная, д.57", types:["Корт"]},
+{id:"obj61", coords:[46.98113108654014,142.71678749858094], address:"пер.Красносельский, д.1", types:["Универсальная спортивная площадка"]},
+{id:"obj62", coords:[47.10613087813042,142.62593571482847], address:"Южнее д.9", types:["Универсальная спортивная площадка"]},
+{id:"obj63", coords:[47.017570814900466,142.71852580675318], address:"ул.2-я Пионерская, д.37,38,40,41,45-А", types:["Универсальная спортивная площадка"]},
+{id:"obj64", coords:[46.94739171882354,142.74368737279127], address:"пр.Мира, д.197,197-А; ул. Пограничная, д.24,26,28", types:["Универсальная спортивная площадка"]},
+{id:"obj65", coords:[46.942621760003426,142.75559369860832], address:"ул.Горького, д.42", types:["Универсальная спортивная площадка"]},
+{id:"obj66", coords:[46.922505801052395,142.73589555560312], address:"ул.Ленина, д.489,489-А", types:["Универсальная спортивная площадка"]},
+{id:"obj67", coords:[47.05271897287446,142.73113195239253], address:"пер.Горького, д.5,5-А, ул.Мичурина, 5-А", types:["Универсальная спортивная площадка"]},
+{id:"obj68", coords:[46.93834928369979,142.7506558751603], address:"ул.Комсомольская, д.282,286", types:["Универсальная спортивная площадка"]},
+{id:"obj69", coords:[46.93955942897088,142.74187956391532], address:"пр.Мира, д.284-Б", types:["Универсальная спортивная площадка"]},
+{id:"obj70", coords:[46.98804145415072,142.67710884185504], address:"ул.Нежинская, д.2", types:["Универсальная спортивная площадка"]},
+{id:"obj71", coords:[46.98113108654014,142.71678749858094], address:"пер.Красносельский, д.1", types:["Универсальная спортивная площадка"]},
+{id:"obj72", coords:[46.96559188757187,142.73422990380473], address:"ул.Сахалинская, д.32-А,34,36,38", types:["Универсальная спортивная площадка"]},
+{id:"obj73", coords:[46.8857185110149,142.75143091021732], address:"ул.3-я Набережная, д. 8", types:["Универсальная спортивная площадка"]},
+{id:"obj74", coords:[46.94845207236351,142.75864541287038], address:"ул.Горького, западнее д.11", types:["Универсальная спортивная площадка"]},
+{id:"obj75", coords:[46.95573249564909,142.72230748473356], address:"ул.Анивская, д.76,78", types:["Универсальная спортивная площадка"]},
+{id:"obj76", coords:[46.94717512353284,142.73090215338377], address:"ул.Ленина, д.288", types:["Универсальная спортивная площадка"]},
+{id:"obj77", coords:[47.01821179404478,142.71250665351042], address:"ул.Дружбы, д.103", types:["Универсальная спортивная площадка"]},
+{id:"obj78", coords:[47.05271897287446,142.73113195239253], address:"пер.Горького, д.5,5-А, ул.Мичурина, 5-А", types:["Универсальная спортивная площадка"]},
+{id:"obj79", coords:[46.95215298675623,142.74007711945725], address:"ул.Поповича, севернее д. 55", types:["Универсальная спортивная площадка"]},
+{id:"obj80", coords:[46.94739171882354,142.74368737279127], address:"пр.Мира, д.197,197-А; ул. Пограничная, д.24,26,28", types:["Универсальная спортивная площадка"]},
+{id:"obj81", coords:[46.942621760003426,142.75559369860832], address:"ул.Горького, д.42", types:["Универсальная спортивная площадка"]},
+{id:"obj83", coords:[46.93302727561644,142.7478085869426], address:"пр.Мира, д.263-А,263-Б", types:["Универсальная спортивная площадка"]},
+{id:"obj84", coords:[47.03393211067989,142.71786038218693], address:"ул.Науки, д.9", types:["Универсальная спортивная площадка"]},
+{id:"obj85", coords:[46.95604103105801,142.73443375168983], address:"ул.Чехова, юго-западнее д.66", types:["Универсальная спортивная площадка"]},
+{id:"obj86", coords:[46.848043364423276,142.76097271997943], address:"пр. Мира, 501", types:["Универсальная спортивная площадка"]},
+{id:"obj87", coords:[46.95208738107773,142.76216697997867], address:"Стадион «Спартак»", types:["Стадион"]},
+{id:"obj88", coords:[46.964653588704955,142.75106612979124], address:"Стадион «Космос»", types:["Стадион"]},
+{id:"obj89", coords:[46.986032041468256,142.67518107234193], address:"ул.1-я Московская", types:["Скейт-площадка"]},
+{id:"obj90", coords:[47.07831424676342,142.66867012587724], address:"ул.Советская, д.22", types:["Скейт-площадка"]},
+{id:"obj91", coords:[47.0475434282376,142.70856384574137], address:"ул.Центральная, д.11-А", types:["Скейт-площадка"]},
+{id:"obj92", coords:[47.17346116981984,142.51667066363868], address:"ул.Горная, д.1", types:["Скейт-парк"]},
+{id:"obj93", coords:[47.017428763527825,142.71339718638615], address:"ул.Дружбы, д.73", types:["Скейт-парк"]},
+{id:"obj94", coords:[47.17455982486953,142.51792047558976], address:"ул.Горная, д.6", types:["Площадка с тренажерами"]},
+{id:"obj95", coords:[46.960439302496546,142.73501310883717], address:"ул.Чехова, д.29", types:["Площадка с тренажерами"]},
+{id:"obj96", coords:[46.93894605933593,142.76399900973107], address:"ул.Горького, д.25-А", types:["Площадка с тренажерами"]},
+{id:"obj97", coords:[46.941428995150616,142.75587968501176], address:"ул.Горького, д.44,44-А,46,46-А, 50, 50-А", types:["Площадка с тренажерами"]},
+{id:"obj98", coords:[46.92368457305088,142.73917869918978], address:"ул.Авиационная, д.74-Б,76-Б; ул.Больничная, д.57", types:["Площадка с тренажерами"]},
+{id:"obj99", coords:[46.98108060618775,142.71830428777886], address:"ул.Саранская, д.8", types:["Площадка с тренажерами"]},
+{id:"obj100", coords:[46.93513504314816,142.75028012137423], address:"ул.Пуркаева, южнее д.45,47", types:["Площадка с тренажерами", "Универсальная спортивная площадка"]},
+{id:"obj101", coords:[46.95283805250792,142.76164476214606], address:"ул.Горького, д.7", types:["Площадка с тренажерами", "Универсальная спортивная площадка"]},
+{id:"obj102", coords:[47.02146224268298,142.64716808139048], address:"ул.Верхняя,восточнее д.3", types:["Площадка с тренажерами", "Универсальная спортивная площадка"]},
+{id:"obj103", coords:[46.96791733739199,142.76269578187592], address:"ул.Венская, восточнее д.5", types:["Площадка с тренажерами"]},
+{id:"obj104", coords:[46.94059927671421,142.75031232931522], address:"ул.Комсомольская, севернее д.276", types:["Площадка с тренажерами"]},
+{id:"obj105", coords:[46.9404678838515,142.7427157246473], address:"пр.Мира, д.280", types:["Площадка с тренажерами"]},
+{id:"obj106", coords:[47.12609516514041,142.76038581741864], address:"ул.Багровая, д.19", types:["Площадка с тренажерами"]},
+{id:"obj107", coords:[46.98462626811159,142.74606724389434], address:"ул.Украинская, д.15-А", types:["Площадка с тренажерами"]},
+{id:"obj108", coords:[46.93135346025463,142.7484201305981], address:"ул.Есенина, д.48", types:["Площадка с тренажерами"]},
+{id:"obj109", coords:[46.95434039100933,142.7348199897881], address:"ул.Поповича, д.102,104,106; Чехова, д.70,72,72-А", types:["Площадка с тренажерами"]},
+{id:"obj110", coords:[46.95686378339708,142.74315361319734], address:"ул.Тихоокеанская, д.32", types:["Площадка с тренажерами"]},
+{id:"obj111", coords:[46.96034197516504,142.72681627808763], address:"ул.Вокзальная, д.9", types:["Площадка с тренажерами"]},
+{id:"obj112", coords:[46.95391614079371,142.75162402926634], address:"ул.Поповича, д.21", types:["Площадка с тренажерами", "Универсальная спортивная площадка"]},
+{id:"obj113", coords:[46.932398912039254,142.74993155537794], address:"ул.Есенина, д.42-А", types:["Площадка с тренажерами"]},
+{id:"obj114", coords:[46.95050799035987,142.76206776728634], address:"ул.Горького, д.7-Б", types:["Площадка с тренажерами"]},
+{id:"obj115", coords:[46.98530702232391,142.67655436335755], address:"ул.1-я Московская и ул.Рассветная", types:["Площадка с тренажерами"]},
+{id:"obj116", coords:[46.93537165858023,142.75546709740155], address:"ул.Пуркаева, восточнее д.33", types:["Площадка с тренажерами"]},
+{id:"obj117", coords:[47.02132207958581,142.71517280875398], address:"ул.Дружбы, д.100", types:["Площадка с тренажерами"]},
+{id:"obj118", coords:[46.981356870802294,142.68581603108603], address:"ул.Байкаловская 1; ул.Б.Полевого, д.2", types:["Площадка с тренажерами"]},
+{id:"obj119", coords:[47.0534411362774,142.73229603110505], address:"пер.Мичурина, д.5", types:["Площадка с тренажерами"]},
+{id:"obj120", coords:[46.9666375847019,142.7332227343197], address:"ул.Милицейская, д.7, 7-Б, 9", types:["Площадка с тренажерами"]},
+{id:"obj121", coords:[46.95422835989597,142.72983644543837], address:"ул.Ленина, д.242, д.244; ул.Институтская, д.16", types:["Площадка с тренажерами"]},
+{id:"obj122", coords:[46.9315424505958,142.74985395975136], address:"ул.Есенина, д.42,44", types:["Площадка с тренажерами"]},
+{id:"obj123", coords:[46.94264655920532,142.752354931223], address:"ул.Комсомольская, д.233,233-А,235,237,237-А,239", types:["Площадка с тренажерами"]},
+{id:"obj124", coords:[47.0177096676676,142.7184749292149], address:"ул.2-я Пионерская, д.37,38,40,41,45-А", types:["Площадка с тренажерами"]},
+{id:"obj125", coords:[47.078239768407855,142.6687571817513], address:"ул.Советская, севернее д.26", types:["Площадка с тренажерами"]},
+{id:"obj126", coords:[46.96577275151049,142.73429964123912], address:"ул.Сахалинская, д.32-А,34,36,38", types:["Площадка с тренажерами"]},
+{id:"obj127", coords:[46.95212360036037,142.73158792792503], address:"ул.Ленина, д.279,281", types:["Площадка с тренажерами"]},
+{id:"obj128", coords:[46.956035827938855,142.7341778244948], address:"ул.Чехова, западнее д.68", types:["Площадка с тренажерами"]},
+{id:"obj129", coords:[46.98231431671052,142.7306888969164], address:"ул.Долинская, д.37,37-А", types:["Площадка с тренажерами"]},
+{id:"obj130", coords:[46.950386100846245,142.7376336270446], address:"пр.Победы, д.74,76", types:["Площадка с тренажерами"]},
+{id:"obj131", coords:[46.93031004751574,142.75246205742815], address:"ул.Есенина, д.1,3", types:["Площадка с тренажерами"]},
+{id:"obj132", coords:[46.965709403302334,142.734230466054], address:"ул.Сахалинская, д.32-А,34,36,38", types:["Площадка с тренажерами"]},
+{id:"obj133", coords:[46.86645834197084,142.8745422281836], address:"ул.Корабельная и пер.Сигнальный", types:["Площадка с тренажерами"]},
+{id:"obj134", coords:[46.95457858445006,142.7495927264222], address:"ул.Комсомольская, д.169", types:["Площадка с тренажерами"]},
+{id:"obj135", coords:[46.94351501017436,142.7332023021498], address:"ул.Ленина, д.302,298,303,303-А,311; ул.Пограничная, д.55", types:["Площадка с тренажерами"]},
+{id:"obj136", coords:[46.93939341474253,142.73610610901073], address:"ул.Емельянова д.37,39,39-А,41-А; ул.Ленина, д.327-Б", types:["Площадка с тренажерами"]},
+{id:"obj137", coords:[46.87968955169333,142.75052826532368], address:"ул.В.Атласова, д.30,44", types:["Площадка с тренажерами"]},
+{id:"obj138", coords:[47.06509447212346,142.73311276375009], address:"ул.Северный городок, д.33,35,37", types:["Площадка с тренажерами"]},
+{id:"obj139", coords:[47.053262353154395,142.7295333558197], address:"2-я Хабаровская от пер.Горького до ул. 2-я Красносельская", types:["Площадка с тренажерами"]},
+{id:"obj140", coords:[46.94248834216212,142.7494766584618], address:"ул.Емельянова, севернее д.17-А, напротив 3 подъезда", types:["Площадка с тренажерами"]},
+{id:"obj141", coords:[46.94362106683928,142.72391681014255], address:"ул.Пограничная, д.80", types:["Площадка с тренажерами"]},
+{id:"obj142", coords:[46.9556186309388,142.72206340371324], address:"ул.Анивская, д.76,78", types:["Площадка с тренажерами"]},
+{id:"obj143", coords:[46.940478230833556,142.74030739849928], address:"ул.Емельянова д.33", types:["Площадка с тренажерами"]},
+{id:"obj144", coords:[46.97379257570562,142.7390820199127], address:"ул.Физкультурная, д.12", types:["Площадка с тренажерами"]},
+{id:"obj145", coords:[46.98107234576182,142.73104612170425], address:"ул.Крайняя, д.36", types:["Площадка с тренажерами"]},
+{id:"obj146", coords:[47.03455192354741,142.73424992651417], address:"ул.Восточная, д.19,21", types:["Площадка с тренажерами"]},
+{id:"obj147", coords:[46.92279222048291,142.73572598286208], address:"ул.Ленина, д.489,489-А", types:["Площадка с тренажерами"]},
+{id:"obj148", coords:[47.04775817289301,142.7082205229873], address:"ул.Центральная, д.11-А", types:["Площадка с тренажерами"]},
+{id:"obj149", coords:[47.01903104023875,142.71528814374162], address:"ул.Дружбы, восточнее д.90", types:["Площадка с тренажерами"]},
+{id:"obj150", coords:[46.86853329792888,142.7512362196729], address:"ул. Шоссейная д. 19-А", types:["Площадка с тренажерами"]},
+{id:"obj151", coords:[47.17228624514627,142.51356802306012], address:"ул.Коммунистическая, д.43", types:["Площадка с тренажерами"]},
+{id:"obj152", coords:[46.985190440871705,142.74389179262184], address:"ул.Украинская, д.17-Б", types:["Площадка с тренажерами"]},
+{id:"obj153", coords:[47.05746891684457,142.73810996915824], address:"ул.2-я Красносельская, д.28,28-Б", types:["Площадка с тренажерами"]},
+{id:"obj154", coords:[47.01582635408063,142.6437227839108], address:"ул.Центральная, юго-восточнее д.3", types:["Площадка с тренажерами"]},
+{id:"obj155", coords:[46.95575269744093,142.73433719216536], address:"ул.Чехова, юго-западнее д.66", types:["Площадка с тренажерами"]},
+{id:"obj156", coords:[46.94634570979543,142.74412993727876], address:"пр.Мира, д.197,197-А; ул. Пограничная, д.24,26,28", types:["Площадка с тренажерами"]},
+{id:"obj157", coords:[46.907621822759,142.73362555570057], address:"ул.Южная, д.26, д.28", types:["Площадка с тренажерами"]},
+{id:"obj158", coords:[46.95561771267399,142.7563072586006], address:"ул.Горького, д.14", types:["Площадка с тренажерами"]},
+{id:"obj159", coords:[46.98142710323938,142.68469260892797], address:"ул.Байкальская, д.3,5", types:["Площадка с тренажерами"]},
+{id:"obj160", coords:[46.9811646068368,142.74228759958245], address:"ул.Карьерная, д.49", types:["Площадка с тренажерами"]},
+{id:"obj161", coords:[46.92751061148105,142.75702864544013], address:"ул.Комсомольская, д.373, 373-А, 373-Б, 373-В, 373-Г", types:["Площадка с тренажерами"]},
+{id:"obj162", coords:[46.946438864069634,142.73879770575712], address:"ул.Пограничная, д.48", types:["Площадка с тренажерами"]},
+{id:"obj163", coords:[46.94630294213559,142.7455759787564], address:"ул.Пограничная, д.20,22", types:["Площадка с тренажерами"]},
+{id:"obj164", coords:[46.984782264558085,142.68213908246932], address:"ул.1 Московская, д.11,13", types:["Площадка с тренажерами"]},
+{id:"obj165", coords:[46.94057209728251,142.7500505136816], address:"ул.Комсомольская, севернее д.276", types:["Площадка с тренажерами"]},
+{id:"obj166", coords:[46.86882793973081,142.7504396789268], address:"ул.Шоссейная д. 19-А", types:["Площадка с тренажерами"]},
+{id:"obj167", coords:[46.93457646307405,142.7468990271803], address:"ул.Пуркаева, д.53", types:["Площадка с тренажерами"]},
+{id:"obj168", coords:[46.93961895627744,142.75356863080208], address:"ул.Комсомольская, д.245, 245-Б, 245-В, 247, 251, 251-А, 251-Б", types:["Площадка с тренажерами"]},
+{id:"obj169", coords:[46.93079056345347,142.75576107913642], address:"ул.Комсомольская, д.283-А,283-В,285, 285-Б,285-В", types:["Площадка с тренажерами"]},
+{id:"obj170", coords:[46.94171934057509,142.75026073491978], address:"ул.Комсомольская, д.278-Б", types:["Площадка с тренажерами"]},
+{id:"obj171", coords:[46.94804608051928,142.72586677609635], address:"ул.Железнодорожная, д.77", types:["Площадка с тренажерами"]},
+{id:"obj172", coords:[46.98243915225334,142.7173668557281], address:"ул.Украинская, д.105", types:["Площадка с тренажерами"]},
+{id:"obj173", coords:[46.95217686320479,142.7407022740368], address:"пр.Мира, д.178,180,182", types:["Площадка с тренажерами"]},
+{id:"obj174", coords:[46.92759789370211,142.74927441416926], address:"ул.Больничная, д.38-А", types:["Площадка с тренажерами"]},
+{id:"obj174", coords:[46.92762941453026,142.74826368729168], address:"пр.Мира, д.373-А", types:["Площадка с тренажерами"]},
+{id:"obj174", coords:[46.94813057284051,142.74620462595178], address:"ул.Пограничная, д.18", types:["Площадка с тренажерами"]},
+{id:"obj174", coords:[47.052941363381436,142.73514144393968], address:"ул.30 лет Победы, д.3-А,3-Б", types:["Площадка с тренажерами"]}
+];
+// ---------- УДАЛЯЕМ ПОЛЕ sports У ОБЪЕКТОВ (оставляем только types) ----------
+sportObjectsData.forEach(obj => { delete obj.sports; });
 
-    // ---------- ПОДГОТОВКА ДАННЫХ ОРГАНИЗАЦИЙ ----------
-    function normalizeSportType(sport) {
-        if (Array.isArray(sport)) return sport;
-        if (typeof sport === 'string') {
-            return sport.split(',').map(s => s.trim()).filter(Boolean);
+// ---------- ПОДГОТОВКА ДАННЫХ ОРГАНИЗАЦИЙ ----------
+function normalizeSportType(sport){if(Array.isArray(sport))return sport;if(typeof sport==='string'){return sport.split(',').map(s=>s.trim()).filter(Boolean);}return[];}
+const allObjects=features.map(f=>{const p=f.properties;return{id:f.id,coords:f.geometry.coordinates,name:p.name||'Без названия',type:p.level||'local',sports:normalizeSportType(p.sportType),phone:p.phone||'—',email:p.email||'—',website:p.website||'',websiteText:p.websiteText||'сайт',address:p.address||'—',hours:p.hours||'не указаны',president:p.president||'',position:p.position||''};});
+const organizations=allObjects.filter(obj=>obj.type!=='social');
+const federations=allObjects.filter(obj=>obj.type==='social');
+
+// ---------- БАЛУН ДЛЯ ОРГАНИЗАЦИЙ ----------
+function getOrgBalloonContent(org){const sportTags=org.sports.map(s=>`<span class="sports-badge">${SPORT_TYPES[s]||s}</span>`).join('');const websiteLink=org.website?`<a href="${org.website}" target="_blank">${org.websiteText}</a>`:'—';const phoneLink=org.phone&&org.phone!=='—'?`<a href="tel:${org.phone.replace(/[^0-9+]/g,'')}">${org.phone}</a>`:org.phone;let typeLabel='Муниципальная';let typeClass='local';if(org.type==='regional'){typeLabel='Областная';typeClass='regional';}else if(org.type==='private'){typeLabel='Частная';typeClass='private';}return`<div class="balloon-card ${typeClass}"><button class="balloon-close-btn" onclick="window.myMap&&window.myMap.balloon.close();">✕</button><div class="balloon-header"><h3>${org.name} <small>(${typeLabel})</small></h3></div><div class="balloon-body"><div class="info-row"><div class="info-icon">📍</div><div class="info-text">${org.address}</div></div><div class="info-row"><div class="info-icon">📞</div><div class="info-text">${phoneLink}</div></div><div class="info-row"><div class="info-icon">✉️</div><div class="info-text">${org.email}</div></div><div class="info-row"><div class="info-icon">🌐</div><div class="info-text">${websiteLink}</div></div>${org.hours&&org.hours!=='не указаны'?`<div class="info-row"><div class="info-icon">🕒</div><div class="info-text">${org.hours}</div></div>`:''}${org.president?`<div class="info-row"><div class="info-icon">👤</div><div class="info-text">${org.position||'Руководитель'}: ${org.president}</div></div>`:''}<div class="sports-section"><div class="sports-label">Виды спорта</div><div>${sportTags||'не указаны'}</div></div></div></div>`;}
+
+// ---------- БАЛУН ДЛЯ ОБЪЕКТОВ (исправлен) ----------
+function getObjectBalloonContent(obj){
+    const emojis = {
+        'Стадион': '🏟️',
+        'Каток': '⛸️',
+        'Универсальная спортивная площадка': '🏃',
+        'Корт': '🎾',
+        'Скейт-площадка': '🛹',
+        'Скейт-парк': '🛹',
+        'Площадка с тренажерами': '🏋️',
+        'Памп-трэк': '🚴'
+    };
+    const firstType = obj.types && obj.types.length ? obj.types[0] : '';
+    const emoji = emojis[firstType] || '📍';
+    const typesList = obj.types ? obj.types.map(t => `<span class="sports-badge">${t}</span>`).join('') : '';
+    return `<div class="balloon-card object"><button class="balloon-close-btn" onclick="window.myMap&&window.myMap.balloon.close();">✕</button><div class="balloon-header"><h3>${emoji} ${obj.address}</h3></div><div class="balloon-body"><div class="info-row"><div class="info-icon">📍</div><div class="info-text">${obj.address}</div></div><div class="sports-section"><div class="sports-label">Тип площадки</div><div>${typesList}</div></div></div></div>`;
+}
+
+// ---------- ФУНКЦИЯ СОЗДАНИЯ МЕТОК ОБЪЕКТОВ ----------
+function createObjectPlacemark(obj){
+    return new ymaps.Placemark(
+        [obj.coords[0], obj.coords[1]],
+        {
+            balloonContent: getObjectBalloonContent(obj),
+            hintContent: obj.address,
+            objectData: obj
+        },
+        {
+            preset: 'islands#orangeCircleIcon',
+            balloonMaxWidth: 400,
+            iconImageSize: [36, 36],
+            iconImageOffset: [-18, -18]
         }
-        return [];
-    }
+    );
+}
 
-    const allObjects = features.map(f => {
-        const p = f.properties;
-        return {
-            id: f.id,
-            coords: f.geometry.coordinates,
-            name: p.name || 'Без названия',
-            type: p.level || 'local',
-            sports: normalizeSportType(p.sportType),
-            phone: p.phone || '—',
-            email: p.email || '—',
-            website: p.website || '',
-            websiteText: p.websiteText || 'сайт',
-            address: p.address || '—',
-            hours: p.hours || 'не указаны',
-            president: p.president || '',
-            position: p.position || ''
-        };
+// ---------- КАРТА И КЛАСТЕРИЗАЦИЯ ----------
+let myMap, orgClusterer, objectClusterer, orgPlacemarks=[], objectPlacemarks=[], currentFilteredPlacemarks=[], currentTab='orgs';
+ymaps.ready(()=>{
+myMap=new ymaps.Map('map',{center:[46.958,142.740],zoom:12,controls:['zoomControl','fullscreenControl']});
+window.myMap=myMap;
+myMap.events.add('click',function(){myMap.balloon.close();});
+orgClusterer=new ymaps.Clusterer({gridSize:64,clusterDisableClickZoom:false,clusterIconColor:'#86d46b',clusterIconLayout:'default#pieChart',clusterIconPieChartRadius:25,clusterIconPieChartCoreRadius:10,clusterIconPieChartStrokeWidth:3,clusterIconPieChartStrokeStyle:'#fff',clusterNumbers:[10]});
+objectClusterer=new ymaps.Clusterer({gridSize:64,clusterDisableClickZoom:false,clusterIconColor:'#fd7e14',clusterIconLayout:'default#pieChart',clusterIconPieChartRadius:25,clusterIconPieChartCoreRadius:10,clusterIconPieChartStrokeWidth:3,clusterIconPieChartStrokeStyle:'#fff',clusterNumbers:[10]});
+
+// ---------- СОЗДАНИЕ МЕТОК ОРГАНИЗАЦИЙ ----------
+function createOrgPlacemark(org){let preset;switch(org.type){case'local':preset='islands#greenCircleIcon';break;case'regional':preset='islands#blueCircleIcon';break;case'private':preset='islands#redCircleIcon';break;default:preset='islands#grayCircleIcon';}return new ymaps.Placemark([org.coords[0],org.coords[1]],{balloonContent:getOrgBalloonContent(org),hintContent:org.name,orgData:org},{preset:preset,balloonMaxWidth:480,iconImageSize:[36,36],iconImageOffset:[-18,-18]});}
+
+orgPlacemarks=organizations.map(org=>createOrgPlacemark(org));orgClusterer.add(orgPlacemarks);
+objectPlacemarks=sportObjectsData.map(obj=>createObjectPlacemark(obj));objectClusterer.add(objectPlacemarks);
+myMap.geoObjects.add(orgClusterer);
+
+// ---------- ФУНКЦИИ ОБНОВЛЕНИЯ ----------
+function updateCounts(tab){if(tab==='orgs'){const visible=orgClusterer.getFilteredObjects();document.getElementById('orgCount').innerText='Найдено на карте: '+(visible?visible.features.length:0);document.getElementById('fedCount').innerText=federations.length;}else{const visible=objectClusterer.getFilteredObjects();document.getElementById('objectCount').innerText='Найдено площадок: '+(visible?visible.features.length:0);}}
+
+function updateVisibleOrgsList(){if(currentTab!=='orgs'){document.getElementById('orgList').innerHTML='';return;}const bounds=myMap.getBounds();if(!bounds)return;const visible=currentFilteredPlacemarks.filter(pm=>{const c=pm.geometry.getCoordinates();return c[0]>=bounds[0][0]&&c[0]<=bounds[1][0]&&c[1]>=bounds[0][1]&&c[1]<=bounds[1][1];});document.getElementById('orgCount').innerText='Найдено на карте: '+visible.length;renderOrganizationsList(visible.map(pm=>pm.properties.get('orgData')));}
+
+function renderOrganizationsList(orgs){const container=document.getElementById('orgList');if(!orgs||orgs.length===0){container.innerHTML='<div style="color:#aaa;padding:4px 0;font-size:12px;">Нет организаций по заданным фильтрам</div>';return;}let html='';orgs.forEach(org=>{const sportTags=org.sports.map(s=>`<span>${SPORT_TYPES[s]||s}</span>`).join('');const phoneLink=org.phone&&org.phone!=='—'?`<a href="tel:${org.phone.replace(/[^0-9+]/g,'')}">${org.phone}</a>`:org.phone;html+=`<div class="org-list-item" data-id="${org.id}"><div class="org-name">${org.name}</div><div class="org-address">${org.address}</div><div class="org-phone">📞 ${phoneLink}</div><div class="org-sports">${sportTags}</div></div>`;});container.innerHTML=html;container.querySelectorAll('.org-list-item').forEach(el=>{el.addEventListener('click',function(){const id=this.dataset.id;const pm=orgPlacemarks.find(p=>p.properties.get('orgData').id===id);if(pm){myMap.setCenter(pm.geometry.getCoordinates(),15,{duration:300});pm.balloon.open();}});});}
+
+// ---------- ВКЛАДКИ ----------
+const tabOrgs=document.querySelector('[data-tab="orgs"]'),tabObjects=document.querySelector('[data-tab="objects"]'),orgFilters=document.getElementById('orgFilters'),objectFilters=document.getElementById('objectFilters');
+function switchTab(tab){currentTab=tab;if(tab==='orgs'){orgFilters.classList.remove('hidden');objectFilters.classList.add('hidden');tabOrgs.classList.add('active');tabObjects.classList.remove('active');myMap.geoObjects.remove(objectClusterer);myMap.geoObjects.add(orgClusterer);updateCounts('orgs');filterOrgs();}else{objectFilters.classList.remove('hidden');orgFilters.classList.add('hidden');tabObjects.classList.add('active');tabOrgs.classList.remove('active');myMap.geoObjects.remove(orgClusterer);myMap.geoObjects.add(objectClusterer);updateCounts('objects');document.getElementById('orgList').innerHTML='';filterObjects();}}
+tabOrgs.addEventListener('click',()=>switchTab('orgs'));tabObjects.addEventListener('click',()=>switchTab('objects'));
+
+// ---------- ФИЛЬТРЫ ОРГАНИЗАЦИЙ ----------
+const levelSelect=document.getElementById('levelFilter'),sportSelect=document.getElementById('sportFilter'),searchInput=document.getElementById('searchInput'),resetBtn=document.getElementById('resetBtn'),fedToggle=document.getElementById('federationsToggle'),fedList=document.getElementById('federationsList');let currentSearchText='';
+function renderFederationsList(feds){if(feds.length===0){fedList.innerHTML='<div style="color:#aaa;padding:8px 0;font-size:13px;">Федераций не найдено</div>';return;}let html='';feds.forEach(fed=>{const sportTags=fed.sports.map(s=>`<span>${SPORT_TYPES[s]||s}</span>`).join('');const websiteLink=fed.website?`<a href="${fed.website}" target="_blank">${fed.websiteText}</a>`:'—';const phoneLink=fed.phone&&fed.phone!=='—'?`<a href="tel:${fed.phone.replace(/[^0-9+]/g,'')}">${fed.phone}</a>`:fed.phone;html+=`<div class="federation-item"><div class="f-name">${fed.name}</div><div class="f-sports">${sportTags}</div><div class="f-contacts"><span>📞 ${phoneLink}</span><span>✉️ ${fed.email}</span><span>🌐 ${websiteLink}</span></div></div>`;});fedList.innerHTML=html;}
+function filterOrgs(){if(currentTab!=='orgs')return;const selectedType=levelSelect.value,selectedSport=sportSelect.value,searchLower=currentSearchText.toLowerCase();const filtered=orgPlacemarks.filter(pm=>{const org=pm.properties.get('orgData');if(selectedType!=='all'&&org.type!==selectedType)return false;if(selectedSport!=='all'&&!org.sports.includes(selectedSport))return false;if(searchLower&&!org.name.toLowerCase().includes(searchLower)&&!org.address.toLowerCase().includes(searchLower))return false;return true;});currentFilteredPlacemarks=filtered;orgClusterer.removeAll();orgClusterer.add(filtered);document.getElementById('orgCount').innerText='Найдено на карте: '+filtered.length;const orgDataList=filtered.map(pm=>pm.properties.get('orgData'));renderOrganizationsList(orgDataList);const filteredFeds=federations.filter(fed=>{const nameMatch=fed.name.toLowerCase().includes(searchLower);const sportMatch=selectedSport==='all'||fed.sports.includes(selectedSport);return nameMatch&&sportMatch;});renderFederationsList(filteredFeds);document.getElementById('fedCount').innerText=filteredFeds.length;}
+function onSearchInput(){currentSearchText=searchInput.value;if(currentTab==='orgs')filterOrgs();}
+function resetFilters(){levelSelect.value='all';sportSelect.value='all';searchInput.value='';currentSearchText='';if(currentTab==='orgs')filterOrgs();myMap.setCenter([46.958,142.740],12);}
+levelSelect.addEventListener('change',filterOrgs);sportSelect.addEventListener('change',filterOrgs);searchInput.addEventListener('input',onSearchInput);resetBtn.addEventListener('click',resetFilters);
+
+// ---------- ФИЛЬТРЫ ОБЪЕКТОВ (исправлен) ----------
+const objectSearchInput=document.getElementById('objectSearchInput'),objectTypeFilter=document.getElementById('objectTypeFilter'),resetObjectBtn=document.getElementById('resetObjectBtn');let currentObjectSearchText='';
+function filterObjects(){
+    const selectedType=objectTypeFilter.value, searchLower=currentObjectSearchText.toLowerCase();
+    const filtered=objectPlacemarks.filter(pm=>{
+        const obj=pm.properties.get('objectData');
+        // Поиск по адресу
+        if(searchLower && !obj.address.toLowerCase().includes(searchLower)) return false;
+        // Фильтр по типу (проверяем вхождение в массив types)
+        if(selectedType!=='all' && (!obj.types || !obj.types.includes(selectedType))) return false;
+        return true;
     });
+    objectClusterer.removeAll();
+    objectClusterer.add(filtered);
+    document.getElementById('objectCount').innerText='Найдено площадок: '+filtered.length;
+}
+function onObjectSearchInput(){currentObjectSearchText=objectSearchInput.value;if(currentTab==='objects')filterObjects();}
+function resetObjectFilters(){objectTypeFilter.value='all';objectSearchInput.value='';currentObjectSearchText='';if(currentTab==='objects')filterObjects();myMap.setCenter([46.958,142.740],12);}
+objectTypeFilter.addEventListener('change',filterObjects);
+objectSearchInput.addEventListener('input',onObjectSearchInput);
+resetObjectBtn.addEventListener('click',resetObjectFilters);
 
-    const organizations = allObjects.filter(obj => obj.type !== 'social');
-    const federations = allObjects.filter(obj => obj.type === 'social');
+// ---------- АККОРДЕОН ФЕДЕРАЦИЙ ----------
+fedToggle.addEventListener('click',function(){fedList.classList.toggle('open');this.classList.toggle('open');});
 
-    // ---------- БАЛУН ДЛЯ ОРГАНИЗАЦИЙ ----------
-    function getOrgBalloonContent(org) {
-        const sportTags = org.sports.map(s => `<span class="sports-badge">${SPORT_TYPES[s] || s}</span>`).join('');
-        const websiteLink = org.website ? `<a href="${org.website}" target="_blank">${org.websiteText}</a>` : '—';
-        const phoneLink = org.phone && org.phone !== '—' ? `<a href="tel:${org.phone.replace(/[^0-9+]/g, '')}">${org.phone}</a>` : org.phone;
+// ---------- ЗАПОЛНЕНИЕ СПИСКОВ ВИДОВ СПОРТА ----------
+function populateSportFilter(){const allSports=new Set();allObjects.forEach(obj=>{obj.sports.forEach(s=>allSports.add(s));});const sorted=Array.from(allSports).sort((a,b)=>(SPORT_TYPES[a]||a).localeCompare(SPORT_TYPES[b]||b));sportSelect.innerHTML='<option value="all">Все виды спорта</option>';sorted.forEach(code=>{const opt=document.createElement('option');opt.value=code;opt.textContent=SPORT_TYPES[code]||code;sportSelect.appendChild(opt);});}
+populateSportFilter();
+renderFederationsList(federations);document.getElementById('fedCount').innerText=federations.length;setTimeout(filterOrgs,100);
 
-        let typeLabel = 'Муниципальная';
-        let typeClass = 'local';
-        if (org.type === 'regional') { typeLabel = 'Областная'; typeClass = 'regional'; }
-        else if (org.type === 'private') { typeLabel = 'Частная'; typeClass = 'private'; }
+// ---------- ПОДПИСКА НА ИЗМЕНЕНИЕ ГРАНИЦ КАРТЫ ----------
+myMap.events.add('boundschange',function(){if(currentTab==='orgs'){updateVisibleOrgsList();}});
 
-        return `
-            <div class="balloon-card ${typeClass}">
-                <button class="balloon-close-btn" onclick="window.myMap && window.myMap.balloon.close();">✕</button>
-                <div class="balloon-header">
-                    <h3>${org.name} <small>(${typeLabel})</small></h3>
-                </div>
-                <div class="balloon-body">
-                    <div class="info-row"><div class="info-icon">📍</div><div class="info-text">${org.address}</div></div>
-                    <div class="info-row"><div class="info-icon">📞</div><div class="info-text">${phoneLink}</div></div>
-                    <div class="info-row"><div class="info-icon">✉️</div><div class="info-text">${org.email}</div></div>
-                    <div class="info-row"><div class="info-icon">🌐</div><div class="info-text">${websiteLink}</div></div>
-                    ${org.hours && org.hours !== 'не указаны' ? `<div class="info-row"><div class="info-icon">🕒</div><div class="info-text">${org.hours}</div></div>` : ''}
-                    ${org.president ? `<div class="info-row"><div class="info-icon">👤</div><div class="info-text">${org.position || 'Руководитель'}: ${org.president}</div></div>` : ''}
-                    <div class="sports-section"><div class="sports-label">Виды спорта</div><div>${sportTags || 'не указаны'}</div></div>
-                </div>
-            </div>
-        `;
-    }
-
-    // ---------- БАЛУН ДЛЯ ОБЪЕКТОВ ----------
-    function getObjectBalloonContent(obj) {
-        const typeEmoji = {
-            'стадион': '🏟️',
-            'спортзал': '🏋️',
-            'бассейн': '🏊',
-            'каток': '⛸️',
-            'лыжная трасса': '⛷️',
-            'площадка': '🏃'
-        };
-        const emoji = typeEmoji[obj.type] || '📍';
-        const sportTags = (obj.sports || []).map(s => `<span class="sports-badge">${SPORT_TYPES[s] || s}</span>`).join('');
-
-        return `
-            <div class="balloon-card object">
-                <button class="balloon-close-btn" onclick="window.myMap && window.myMap.balloon.close();">✕</button>
-                <div class="balloon-header">
-                    <h3>${emoji} ${obj.name || obj.type}</h3>
-                </div>
-                <div class="balloon-body">
-                    <div class="info-row"><div class="info-icon">📍</div><div class="info-text">${obj.address}</div></div>
-                    <div class="info-row"><div class="info-icon">🏷️</div><div class="info-text">Тип: ${obj.type}</div></div>
-                    <div class="info-row"><div class="info-icon">🧱</div><div class="info-text">Покрытие: ${obj.covering || 'не указано'}</div></div>
-                    <div class="info-row"><div class="info-icon">🕒</div><div class="info-text">Режим: ${obj.schedule || 'не указан'}</div></div>
-                    <div class="info-row"><div class="info-icon">👨‍🏫</div><div class="info-text">Инструкторы: ${obj.instructors || 'нет'}</div></div>
-                    ${sportTags ? `<div class="sports-section"><div class="sports-label">Виды спорта</div><div>${sportTags}</div></div>` : ''}
-                </div>
-            </div>
-        `;
-    }
-
-    // ---------- КАРТА И КЛАСТЕРИЗАЦИЯ ----------
-    let myMap;
-    let orgClusterer, objectClusterer;
-    let orgPlacemarks = [], objectPlacemarks = [];
-
-    ymaps.ready(() => {
-        myMap = new ymaps.Map('map', {
-            center: [46.958, 142.740],
-            zoom: 12,
-            controls: ['zoomControl', 'fullscreenControl']
-        });
-
-        window.myMap = myMap;
-
-        myMap.events.add('click', function () {
-            myMap.balloon.close();
-        });
-
-        orgClusterer = new ymaps.Clusterer({
-            gridSize: 64,
-            clusterDisableClickZoom: false,
-            clusterIconColor: '#86d46b',
-            clusterIconLayout: 'default#pieChart',
-            clusterIconPieChartRadius: 25,
-            clusterIconPieChartCoreRadius: 10,
-            clusterIconPieChartStrokeWidth: 3,
-            clusterIconPieChartStrokeStyle: '#fff',
-            clusterNumbers: [10]
-        });
-
-        objectClusterer = new ymaps.Clusterer({
-            gridSize: 64,
-            clusterDisableClickZoom: false,
-            clusterIconColor: '#fd7e14',
-            clusterIconLayout: 'default#pieChart',
-            clusterIconPieChartRadius: 25,
-            clusterIconPieChartCoreRadius: 10,
-            clusterIconPieChartStrokeWidth: 3,
-            clusterIconPieChartStrokeStyle: '#fff',
-            clusterNumbers: [10]
-        });
-
-        function createOrgPlacemark(org) {
-            let preset;
-            switch (org.type) {
-                case 'local':   preset = 'islands#greenCircleIcon'; break;
-                case 'regional':preset = 'islands#blueCircleIcon'; break;
-                case 'private': preset = 'islands#redCircleIcon'; break;
-                default:        preset = 'islands#grayCircleIcon';
-            }
-            return new ymaps.Placemark(
-                [org.coords[0], org.coords[1]],
-                {
-                    balloonContent: getOrgBalloonContent(org),
-                    hintContent: org.name,
-                    orgData: org
-                },
-                {
-                    preset: preset,
-                    balloonMaxWidth: 480,
-                    iconImageSize: [36, 36],
-                    iconImageOffset: [-18, -18]
-                }
-            );
-        }
-
-        function createObjectPlacemark(obj) {
-            return new ymaps.Placemark(
-                [obj.coords[0], obj.coords[1]],
-                {
-                    balloonContent: getObjectBalloonContent(obj),
-                    hintContent: obj.type + ' — ' + obj.address,
-                    objectData: obj
-                },
-                {
-                    preset: 'islands#orangeCircleIcon',
-                    balloonMaxWidth: 400,
-                    iconImageSize: [36, 36],
-                    iconImageOffset: [-18, -18]
-                }
-            );
-        }
-
-        orgPlacemarks = organizations.map(org => createOrgPlacemark(org));
-        orgClusterer.add(orgPlacemarks);
-
-        objectPlacemarks = sportObjectsData.map(obj => createObjectPlacemark(obj));
-        objectClusterer.add(objectPlacemarks);
-
-        myMap.geoObjects.add(orgClusterer);
-        let currentTab = 'orgs';
-
-        function updateCounts(tab) {
-            if (tab === 'orgs') {
-                const visibleOrgs = orgClusterer.getFilteredObjects();
-                document.getElementById('orgCount').innerText = `Найдено на карте: ${visibleOrgs ? visibleOrgs.features.length : 0}`;
-                document.getElementById('fedCount').innerText = federations.length;
-                // Список организаций обновляется отдельно
-            } else {
-                const visibleObjects = objectClusterer.getFilteredObjects();
-                document.getElementById('objectCount').innerText = `Найдено объектов: ${visibleObjects ? visibleObjects.features.length : 0}`;
-            }
-        }
-
-        // ---------- ВКЛАДКИ ----------
-        const tabOrgs = document.querySelector('[data-tab="orgs"]');
-        const tabObjects = document.querySelector('[data-tab="objects"]');
-        const orgFilters = document.getElementById('orgFilters');
-        const objectFilters = document.getElementById('objectFilters');
-
-        function switchTab(tab) {
-            currentTab = tab;
-            if (tab === 'orgs') {
-                orgFilters.classList.remove('hidden');
-                objectFilters.classList.add('hidden');
-                tabOrgs.classList.add('active');
-                tabObjects.classList.remove('active');
-                myMap.geoObjects.remove(objectClusterer);
-                myMap.geoObjects.add(orgClusterer);
-                updateCounts('orgs');
-                // Обновить список организаций при переключении
-                filterOrgs();
-            } else {
-                objectFilters.classList.remove('hidden');
-                orgFilters.classList.add('hidden');
-                tabObjects.classList.add('active');
-                tabOrgs.classList.remove('active');
-                myMap.geoObjects.remove(orgClusterer);
-                myMap.geoObjects.add(objectClusterer);
-                updateCounts('objects');
-                // Очистить список организаций
-                document.getElementById('orgList').innerHTML = '';
-            }
-        }
-
-        tabOrgs.addEventListener('click', () => switchTab('orgs'));
-        tabObjects.addEventListener('click', () => switchTab('objects'));
-
-        // ---------- ФУНКЦИЯ ОТРИСОВКИ СПИСКА ОРГАНИЗАЦИЙ ----------
-        function renderOrganizationsList(orgs) {
-            const container = document.getElementById('orgList');
-            if (!orgs || orgs.length === 0) {
-                container.innerHTML = '<div style="color:#aaa; padding:4px 0; font-size:12px;">Нет организаций по заданным фильтрам</div>';
-                return;
-            }
-            let html = '';
-            orgs.forEach(org => {
-                const sportTags = org.sports.map(s => `<span>${SPORT_TYPES[s] || s}</span>`).join('');
-                const phoneLink = org.phone && org.phone !== '—' ? `<a href="tel:${org.phone.replace(/[^0-9+]/g, '')}">${org.phone}</a>` : org.phone;
-                html += `
-                    <div class="org-list-item" data-id="${org.id}">
-                        <div class="org-name">${org.name}</div>
-                        <div class="org-address">${org.address}</div>
-                        <div class="org-phone">📞 ${phoneLink}</div>
-                        <div class="org-sports">${sportTags}</div>
-                    </div>
-                `;
-            });
-            container.innerHTML = html;
-
-            // При клике на элемент центрируем карту на соответствующей метке
-            container.querySelectorAll('.org-list-item').forEach(el => {
-                el.addEventListener('click', function() {
-                    const orgId = this.dataset.id;
-                    const placemark = orgPlacemarks.find(pm => pm.properties.get('orgData').id === orgId);
-                    if (placemark) {
-                        const coords = placemark.geometry.getCoordinates();
-                        myMap.setCenter(coords, 15, { duration: 300 });
-                        placemark.balloon.open();
-                    }
-                });
-            });
-        }
-
-        // ---------- ФИЛЬТРЫ ОРГАНИЗАЦИЙ ----------
-        const levelSelect = document.getElementById('levelFilter');
-        const sportSelect = document.getElementById('sportFilter');
-        const searchInput = document.getElementById('searchInput');
-        const resetBtn = document.getElementById('resetBtn');
-        const fedToggle = document.getElementById('federationsToggle');
-        const fedList = document.getElementById('federationsList');
-        let currentSearchText = '';
-
-        function renderFederationsList(feds) {
-            if (feds.length === 0) {
-                fedList.innerHTML = '<div style="color:#aaa; padding:8px 0; font-size:13px;">Федераций не найдено</div>';
-                return;
-            }
-            let html = '';
-            feds.forEach(fed => {
-                const sportTags = fed.sports.map(s => `<span>${SPORT_TYPES[s] || s}</span>`).join('');
-                const websiteLink = fed.website ? `<a href="${fed.website}" target="_blank">${fed.websiteText}</a>` : '—';
-                const phoneLink = fed.phone && fed.phone !== '—' ? `<a href="tel:${fed.phone.replace(/[^0-9+]/g, '')}">${fed.phone}</a>` : fed.phone;
-                html += `
-                    <div class="federation-item">
-                        <div class="f-name">${fed.name}</div>
-                        <div class="f-sports">${sportTags}</div>
-                        <div class="f-contacts">
-                            <span>📞 ${phoneLink}</span>
-                            <span>✉️ ${fed.email}</span>
-                            <span>🌐 ${websiteLink}</span>
-                        </div>
-                    </div>
-                `;
-            });
-            fedList.innerHTML = html;
-        }
-
-        function filterOrgs() {
-            if (currentTab !== 'orgs') return;
-            const selectedType = levelSelect.value;
-            const selectedSport = sportSelect.value;
-            const searchLower = currentSearchText.toLowerCase();
-
-            const filteredOrgs = orgPlacemarks.filter(pm => {
-                const org = pm.properties.get('orgData');
-                if (selectedType !== 'all' && org.type !== selectedType) return false;
-                if (selectedSport !== 'all' && !org.sports.includes(selectedSport)) return false;
-                if (searchLower && !org.name.toLowerCase().includes(searchLower) && !org.address.toLowerCase().includes(searchLower)) return false;
-                return true;
-            });
-
-            orgClusterer.removeAll();
-            orgClusterer.add(filteredOrgs);
-            document.getElementById('orgCount').innerText = `Найдено на карте: ${filteredOrgs.length}`;
-
-            // Отрисовываем список организаций
-            const orgDataList = filteredOrgs.map(pm => pm.properties.get('orgData'));
-            renderOrganizationsList(orgDataList);
-
-            // Фильтр федераций
-            const filteredFeds = federations.filter(fed => {
-                const nameMatch = fed.name.toLowerCase().includes(searchLower);
-                const sportMatch = selectedSport === 'all' || fed.sports.includes(selectedSport);
-                return nameMatch && sportMatch;
-            });
-            renderFederationsList(filteredFeds);
-            document.getElementById('fedCount').innerText = filteredFeds.length;
-        }
-
-        function onSearchInput() {
-            currentSearchText = searchInput.value;
-            if (currentTab === 'orgs') filterOrgs();
-        }
-
-        function resetFilters() {
-            levelSelect.value = 'all';
-            sportSelect.value = 'all';
-            searchInput.value = '';
-            currentSearchText = '';
-            if (currentTab === 'orgs') filterOrgs();
-            myMap.setCenter([46.958, 142.740], 12);
-        }
-
-        // ---------- ФИЛЬТРЫ ОБЪЕКТОВ ----------
-        const objectSearchInput = document.getElementById('objectSearchInput');
-        const objectTypeFilter = document.getElementById('objectTypeFilter');
-        const objectSportFilter = document.getElementById('objectSportFilter');
-        const resetObjectBtn = document.getElementById('resetObjectBtn');
-        let currentObjectSearchText = '';
-
-        function filterObjects() {
-            const selectedType = objectTypeFilter.value;
-            const selectedSport = objectSportFilter.value;
-            const searchLower = currentObjectSearchText.toLowerCase();
-
-            const filteredObjects = objectPlacemarks.filter(pm => {
-                const obj = pm.properties.get('objectData');
-                if (selectedType !== 'all' && obj.type !== selectedType) return false;
-                if (selectedSport !== 'all' && !(obj.sports || []).includes(selectedSport)) return false;
-                if (searchLower && !obj.address.toLowerCase().includes(searchLower) && !obj.name.toLowerCase().includes(searchLower)) return false;
-                return true;
-            });
-
-            objectClusterer.removeAll();
-            objectClusterer.add(filteredObjects);
-            document.getElementById('objectCount').innerText = `Найдено объектов: ${filteredObjects.length}`;
-        }
-
-        function onObjectSearchInput() {
-            currentObjectSearchText = objectSearchInput.value;
-            if (currentTab === 'objects') filterObjects();
-        }
-
-        function resetObjectFilters() {
-            objectTypeFilter.value = 'all';
-            objectSportFilter.value = 'all';
-            objectSearchInput.value = '';
-            currentObjectSearchText = '';
-            if (currentTab === 'objects') filterObjects();
-            myMap.setCenter([46.958, 142.740], 12);
-        }
-
-        // ---------- ЗАПОЛНЕНИЕ СПИСКОВ ВИДОВ СПОРТА ----------
-        function populateSportFilter() {
-            const allSportsSet = new Set();
-            allObjects.forEach(obj => {
-                obj.sports.forEach(s => allSportsSet.add(s));
-            });
-            const sortedSports = Array.from(allSportsSet).sort((a,b) => (SPORT_TYPES[a]||a).localeCompare(SPORT_TYPES[b]||b));
-            sportSelect.innerHTML = '<option value="all">Все виды спорта</option>';
-            sortedSports.forEach(sportCode => {
-                const opt = document.createElement('option');
-                opt.value = sportCode;
-                opt.textContent = SPORT_TYPES[sportCode] || sportCode;
-                sportSelect.appendChild(opt);
-            });
-        }
-
-        function populateObjectSportFilter() {
-            const allSportsSet = new Set();
-            sportObjectsData.forEach(obj => {
-                (obj.sports || []).forEach(s => allSportsSet.add(s));
-            });
-            const sortedSports = Array.from(allSportsSet).sort((a,b) => (SPORT_TYPES[a]||a).localeCompare(SPORT_TYPES[b]||b));
-            const select = document.getElementById('objectSportFilter');
-            select.innerHTML = '<option value="all">Все виды спорта</option>';
-            sortedSports.forEach(sportCode => {
-                const opt = document.createElement('option');
-                opt.value = sportCode;
-                opt.textContent = SPORT_TYPES[sportCode] || sportCode;
-                select.appendChild(opt);
-            });
-        }
-
-        // ---------- ПОДПИСКИ ----------
-        levelSelect.addEventListener('change', filterOrgs);
-        sportSelect.addEventListener('change', filterOrgs);
-        searchInput.addEventListener('input', onSearchInput);
-        resetBtn.addEventListener('click', resetFilters);
-
-        objectTypeFilter.addEventListener('change', filterObjects);
-        objectSportFilter.addEventListener('change', filterObjects);
-        objectSearchInput.addEventListener('input', onObjectSearchInput);
-        resetObjectBtn.addEventListener('click', resetObjectFilters);
-
-        fedToggle.addEventListener('click', function() {
-            const isOpen = fedList.classList.toggle('open');
-            fedToggle.classList.toggle('open');
-        });
-
-        populateSportFilter();
-        populateObjectSportFilter();
-        renderFederationsList(federations);
-        document.getElementById('fedCount').innerText = federations.length;
-        // Первичный рендер списка организаций (все)
-        setTimeout(() => {
-            filterOrgs();
-        }, 100);
-
-        // ---------- БУРГЕР-КНОПКА (дублирующий код УДАЛЁН) ----------
-        // Обработчик бургера теперь только один — выше, вне ymaps.ready
-
-        // Принудительно показываем вкладку организаций при загрузке
-        switchTab('orgs');
-    });
+// ---------- ПРИНУДИТЕЛЬНО ПОКАЗЫВАЕМ ОРГАНИЗАЦИИ ----------
+switchTab('orgs');
+});
 </script>
 </body>
 </html>
