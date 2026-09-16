@@ -137,61 +137,61 @@
     }
 
     function createParticle() {
-        const w = canvas.width;
-        const h = canvas.height;
-        const season = getSeason();
-        let size, speed, color, symbol, rotationSpeed, opacity;
+    const w = canvas.width;
+    const h = canvas.height;
+    const season = getSeason();
+    let size, speed, color, symbol, rotationSpeed, opacity;
 
-        switch(season) {
-            case 'winter':
-                size = 2 + Math.random() * 6;
-                speed = 0.5 + Math.random() * 1.5;
-                color = `rgba(255,255,255,${0.6 + Math.random()*0.4})`;
-                symbol = null;
-                rotationSpeed = 0;
-                opacity = 0.8;
-                break;
-            case 'spring':
-                size = 4 + Math.random() * 8;
-                speed = 0.4 + Math.random() * 1.2;
-                color = `hsl(340, ${70 + Math.random()*30}%, ${70 + Math.random()*20}%)`;
-                symbol = null;
-                rotationSpeed = (Math.random() - 0.5) * 2;
-                opacity = 0.7 + Math.random() * 0.3;
-                break;
-            case 'summer':
-                size = 2 + Math.random() * 4;
-                speed = 1.0 + Math.random() * 2.0;
-                color = `rgba(255, 215, 0, ${0.4 + Math.random()*0.5})`;
-                symbol = null;
-                rotationSpeed = 0;
-                opacity = 0.6 + Math.random() * 0.4;
-                break;
-            case 'autumn':
-                size = 8 + Math.random() * 12;
-                speed = 0.3 + Math.random() * 1.0;
-                const colors = ['#c45a2c', '#d98c3a', '#b56a2a', '#a0522d', '#e6a34a', '#8b4513'];
-                color = colors[Math.floor(Math.random() * colors.length)];
-                const symbols = ['🍂','🍁','🍃'];
-                symbol = symbols[Math.floor(Math.random() * symbols.length)];
-                rotationSpeed = (Math.random() - 0.5) * 2;
-                opacity = 0.85;
-                break;
-            default: return null;
-        }
-
-        const x = Math.random() * w;
-        const y = Math.random() * h - h;
-        const wind = (Math.random() - 0.5) * 0.3;
-
-        return {
-            x, y, size, speed, color, symbol, rotationSpeed, opacity,
-            wind: wind,
-            rotation: Math.random() * 360,
-            twinkleSpeed: 0.02 + Math.random() * 0.05,
-            twinklePhase: Math.random() * Math.PI * 2
-        };
+    switch(season) {
+        case 'winter':
+            size = 1.5 + Math.random() * 3.5;
+            speed = 0.4 + Math.random() * 1.0;
+            color = `rgba(255,255,255,${0.35 + Math.random()*0.3})`;
+            symbol = null;
+            rotationSpeed = 0;
+            opacity = 0.5;
+            break;
+        case 'spring':
+            size = 3 + Math.random() * 5;
+            speed = 0.3 + Math.random() * 0.8;
+            color = `hsl(340, ${70 + Math.random()*30}%, ${70 + Math.random()*20}%)`;
+            symbol = null;
+            rotationSpeed = (Math.random() - 0.5) * 1.2;
+            opacity = 0.45 + Math.random() * 0.25;
+            break;
+        case 'summer':
+            size = 1.5 + Math.random() * 2.5;
+            speed = 0.7 + Math.random() * 1.3;
+            color = `rgba(255, 215, 0, ${0.3 + Math.random()*0.3})`;
+            symbol = null;
+            rotationSpeed = 0;
+            opacity = 0.4 + Math.random() * 0.3;
+            break;
+        case 'autumn':
+            size = 6 + Math.random() * 8;
+            speed = 0.25 + Math.random() * 0.7;
+            const colors = ['#c45a2c', '#d98c3a', '#b56a2a', '#a0522d', '#e6a34a', '#8b4513'];
+            color = colors[Math.floor(Math.random() * colors.length)];
+            const symbols = ['🍂','🍁','🍃'];
+            symbol = symbols[Math.floor(Math.random() * symbols.length)];
+            rotationSpeed = (Math.random() - 0.5) * 1.2;
+            opacity = 0.6;
+            break;
+        default: return null;
     }
+
+    const x = Math.random() * w;
+    const y = Math.random() * h - h;
+    const wind = (Math.random() - 0.5) * 0.25;
+
+    return {
+        x, y, size, speed, color, symbol, rotationSpeed, opacity,
+        wind: wind,
+        rotation: Math.random() * 360,
+        twinkleSpeed: 0.015 + Math.random() * 0.03,
+        twinklePhase: Math.random() * Math.PI * 2
+    };
+}
 
     function initParticles(count) {
         particles = [];
@@ -205,15 +205,15 @@
     }
 
     function getParticleCount() {
-        const season = getSeason();
-        switch(season) {
-            case 'winter': return 100;
-            case 'spring': return 60;
-            case 'summer': return 80;
-            case 'autumn': return 50;
-            default: return 0;
-        }
+    const season = getSeason();
+    switch(season) {
+        case 'winter': return 35;   // было 100
+        case 'spring': return 20;   // было 60
+        case 'summer': return 25;   // было 80
+        case 'autumn': return 18;   // было 50
+        default: return 0;
     }
+}
 
     function drawParticle(p) {
         ctx.save();
@@ -317,18 +317,17 @@
 document.addEventListener('DOMContentLoaded',function(){var b=document.getElementById('togglePanelBtn'),p=document.getElementById('mainPanel');if(b&&p){b.addEventListener('click',function(e){e.preventDefault();p.classList.toggle('hidden');b.textContent=p.classList.contains('hidden')?'☰':'✕';});}});
 
 // ---------- СЛОВАРЬ ВИДОВ СПОРТА ----------
-const SPORT_TYPES={'health':'Оздоровительная гимнастика','billiards':'Бильярд','chess':'Шахматы','handball':'Гандбол','gym':'Тренажерный зал','pol':'Водное поло','jumpin':'Прыжки в воду','sinx':'Синхронное плавание','yoga':'Йога','crossfit':'Кроссфит','wrestling':'Спортивная борьба','judo':'Дзюдо','taekwondo':'Тхэквондо','pool':'Бассейн','gymnastics':'Художественная гимнастика','football':'Футбол','volleyball':'Волейбол','basketball':'Баскетбол','fitness':'Фитнес','hockey':'Хоккей','badminton':'Бадминтон','horsing':'Верховая езда','table tennis':'Настольный теннис','shooting':'Стрелковые','tennis':'Теннис','fencing':'Фехтование','karate':'Каратэ','kio':'Киокусинкай','snowboarding':'Сноуборд','Skiing':'Горные лыжи','downhill':'Горный велосипед','box':'Бокс','f skating':'Фигурное катание','weightlifting':'Тяжёлая атлетика','kickboxing':'Кикбоксинг','ski r':'Лыжные гонки','biathlon':'Биатлон','ski jumping':'Прыжки с трамплина','curling':'Кёрлинг','athletics':'Лёгкая атлетика','airplane':'Самолётный спорт','parachuting':'Парашютный спорт','motorcycle':'Мотоспорт','aeromodelling':'Авиамоделизм','organization':'Организация мероприятий','bat':'Батут','go':'Го','backgammon':'Нарды','paintball':'Пейнтбол','rugby':'Регби','airsoft':'Страйкбол','urban':'Городошный спорт','grappling':'Грепплинг','breik':'Брейк-данс','dance':'Танцы','swimming':'Плавание','sambo':'Самбо','kendo':'Кендо','mma':'ММА','pankr':'Панкратион','fight':'Рукопашный бой','savat':'Сават','ssireum':'Ссирым','aikido':'Айкидо','kor':'Борьба корэш','jujutsu':'Джиу-джитсу','kudo':'Кудо','kyokushin':'Киокушин','cycling':'Велоспорт','rolling':'Ролики','extreme-sports':'Экстрим'};
+const SPORT_TYPES={'health':'Оздоровительная гимнастика','billiards':'Бильярд','runnn':'Гонки с препятствиями','dog':'Ездовой спорт','golf':'Гольф','chess':'Шахматы','handball':'Гандбол','gym':'Тренажерный зал','pol':'Водное поло','dron':'Гонки дронов (беспилотных воздушных судов)беспилотных воздушных судов','jumpin':'Прыжки в воду','body':'Бодибилдинг','sinx':'Синхронное плавание','yoga':'Йога','crossfit':'Кроссфит','wrestling':'Спортивная борьба','judo':'Дзюдо','taekwondo':'Тхэквондо','pool':'Бассейн','gymnastics':'Художественная гимнастика','football':'Футбол','volleyball':'Волейбол','basketball':'Баскетбол','fitness':'Фитнес','hockey':'Хоккей','badminton':'Бадминтон','horsing':'Верховая езда','table tennis':'Настольный теннис','shooting':'Стрелковые','tennis':'Теннис','fencing':'Фехтование','karate':'Каратэ','kio':'Киокусинкай','snowboarding':'Сноуборд','Skiing':'Горные лыжи','downhill':'Горный велосипед','box':'Бокс','f skating':'Фигурное катание','weightlifting':'Тяжёлая атлетика','kickboxing':'Кикбоксинг','ski r':'Лыжные гонки','biathlon':'Биатлон','ski jumping':'Прыжки с трамплина','curling':'Кёрлинг','athletics':'Лёгкая атлетика','airplane':'Самолётный спорт','parachuting':'Парашютный спорт','motorcycle':'Мотоспорт','winterswim':'Зимнее плавание','aeromodelling':'Авиамоделизм','aero':'Авиамодельный спорт','auto':'Автомобильный спорт','alpi':'Альпинизм','organization':'Организация мероприятий','bat':'Батут','go':'Го','backgammon':'Нарды','paintball':'Пейнтбол','rugby':'Регби','airsoft':'Страйкбол','urban':'Городошный спорт','grappling':'Грепплинг','breik':'Брейк-данс','dance':'Танцы','swimming':'Плавание','sambo':'Самбо','kendo':'Кендо','mma':'ММА','pankr':'Панкратион','fight':'Рукопашный бой','savat':'Сават','ssireum':'Ссирым','aikido':'Айкидо','kor':'Борьба корэш','jujutsu':'Джиу-джитсу','kudo':'Кудо','kyokushin':'Киокушин','cycling':'Велоспорт','rolling':'Ролики','extreme-sports':'Экстрим'};
 
 // ---------- ДАННЫЕ ОРГАНИЗАЦИЙ ----------
 const features = [
     {type:"Feature",id:"mun1",geometry:{type:"Point",coordinates:[46.953131,142.758209]},properties:{name:"МАУ ДО СШОР по греко-римской борьбе города Южно-Сахалинска",level:"local",sportType:["taekwondo","wrestling","judo"],phone:"+7 (4242) 72-00-68",email:"",website:"http://www.xn--80abf7bkbdf1bw.xn--p1acf/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Горького 7/1",president:"Глухов В.А.",position:"Директор"}},
     {type:"Feature",id:"mun2",geometry:{type:"Point",coordinates:[47.050627,142.723910]},properties:{name:"МАУ ДО СШОР по греко-римской борьбе города Южно-Сахалинска",level:"local",sportType:["taekwondo","wrestling","judo"],phone:"+7 (4242) 72-00-68",email:"",website:"http://www.xn--80abf7bkbdf1bw.xn--p1acf/",websiteText:"Официальный сайт",address:"пл.р. Ново-Александровск, пер. Александра Матросова 13",president:"Глухов В.А.",position:"Директор"}},
-    {type:"Feature",id:"mun3",geometry:{type:"Point",coordinates:[46.960414,142.754864]},properties:{name:"МАУ ДО СШ по плаванью города Южно-Сахалинска",level:"local",sportType:["swimming","gymnastics","pool"],phone:"+7 (4242) 22-79-65",email:"swimmingschool65@mail.ru",website:"https://swimming-school.yuzhno-sakh.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, Коммунистический проспект 3",president:"Завязкина Е.И.",position:"Директор"}},
-    {type:"Feature",id:"mun4",geometry:{type:"Point",coordinates:[46.952782,142.723578]},properties:{name:"МАУ Спорт",level:"local",sportType:["football","volleyball","basketball","fitness","box"],phone:"+7 (4242) 51-54-36",email:"sportsakh@mail.ru",website:"https://mausport.yuzhno-sakh.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Деповская 1",president:"Каркула Э.Н.",position:"Директор"}},
-    {type:"Feature",id:"mun12",geometry:{type:"Point",coordinates:[47.017796,142.713582]},properties:{name:"МАУ Спорт",level:"local",sportType:["football","volleyball","basketball","fitness","box"],phone:"+7 (4242) 51-54-36",email:"sportsakh@mail.ru",website:"https://mausport.yuzhno-sakh.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Дружбы 73",president:"Каркула Э.Н.",position:"Директор"}},
-    {type:"Feature",id:"mun13",geometry:{type:"Point",coordinates:[47.054845,142.731170]},properties:{name:"МАУ Спорт",level:"local",sportType:["football","volleyball","basketball","fitness","box"],phone:"+7 (4242) 51-54-36",email:"sportsakh@mail.ru",website:"https://mausport.yuzhno-sakh.ru/",websiteText:"Официальный сайт",address:"пл. р. Ново-Александровск, Железнодорожный пер. 12/1",president:"Каркула Э.Н.",position:"Директор"}},
+    {type:"Feature",id:"mun3",geometry:{type:"Point",coordinates:[46.960414,142.754864]},properties:{name:"МАУ ДО СШ по плаванию города Южно-Сахалинска",level:"local",sportType:["swimming","gymnastics","pool","shooting","tennis","table tennis","hockey"],phone:"+7 (4242) 22-79-65",email:"swimmingschool65@mail.ru",website:"https://swimming-school.yuzhno-sakh.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, Коммунистический проспект 3",president:"Куряев А.Р.",position:"Директор"}},
+    {type:"Feature",id:"mun4",geometry:{type:"Point",coordinates:[46.952782,142.723578]},properties:{name:"МАУ Спорт",level:"local",sportType:["football","fitness"],phone:"+7 (4242) 51-54-36",email:"sportsakh@mail.ru",website:"https://mausport.yuzhno-sakh.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Деповская 1",president:"Каркула Э.Н.",position:"Директор"}},
+    {type:"Feature",id:"mun12",geometry:{type:"Point",coordinates:[47.017796,142.713582]},properties:{name:"МАУ Спорт",level:"local",sportType:["football","fitness"],phone:"+7 (4242) 51-54-36",email:"sportsakh@mail.ru",website:"https://mausport.yuzhno-sakh.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Дружбы 73",president:"Каркула Э.Н.",position:"Директор"}},
+    {type:"Feature",id:"mun13",geometry:{type:"Point",coordinates:[47.054845,142.731170]},properties:{name:"МАУ Спорт",level:"local",sportType:["football","fitness"],phone:"+7 (4242) 51-54-36",email:"sportsakh@mail.ru",website:"https://mausport.yuzhno-sakh.ru/",websiteText:"Официальный сайт",address:"пл. р. Ново-Александровск, Железнодорожный пер. 12/1",president:"Каркула Э.Н.",position:"Директор"}},
     {type:"Feature",id:"mun5",geometry:{type:"Point",coordinates:[46.933754,142.733749]},properties:{name:"МАУ Спортивный город",level:"local",sportType:["football","hockey","badminton","volleyball","basketball","fitness","horsing","table tennis"],phone:"+7 (4242) 51-54-36",email:"sportgorod@bk.ru",website:"https://sportgorod.yuzhno-sakh.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Ленина 376",president:"Харченко К.И.",position:"Директор"}},
-    {type:"Feature",id:"mun6",geometry:{type:"Point",coordinates:[46.962182,142.735656]},properties:{name:"МБУ ДО СШ игровых видов спорта г.Южно-Сахалинска",level:"local",sportType:["basketball","shooting","tennis","table tennis","hockey"],phone:"+7 (4242) XX-XX-XX",email:"dussh_ivs@mail.ru",website:"https://sakhsportschool.ru",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Курильская, 41",president:"Куряев А.Р.",position:"Директор"}},
     {type:"Feature",id:"mun7",geometry:{type:"Point",coordinates:[46.865266,142.875698]},properties:{name:"МАУ Дом культуры «Электрон»",level:"local",sportType:["health"],phone:"+7 (4242) 795-141 (доб.202)",email:"dkelektron@yandex.ru",website:"https://dk-elektron.yuzhno-sakh.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, жилой квартал Весточка, 2",president:"Сапрыкин Константин Леонидович",position:"Директор"}},
     {type:"Feature",id:"mun8",geometry:{type:"Point",coordinates:[47.170958,142.509572]},properties:{name:"МБУ Дом культуры «Синегорье»",level:"local",sportType:["health"],phone:"+7 (4242) 239-620",email:"sinegore@list.ru",website:"https://dk-sinegorye.yuzhno-sakh.ru/",websiteText:"Официальный сайт",address:"с. Синегорск, Коммунистический проспект, 16",president:"ЮЛИЯ ВЛАДИМИРОВНА НОВИКОВА",position:"Директор"}},
     {type:"Feature",id:"mun9",geometry:{type:"Point",coordinates:[47.077989,142.669194]},properties:{name:"МБУ Дом культуры «Ключи»",level:"local",sportType:["breik"],phone:"+7 (4242) 232-939",email:"dk-kluchi@mail.ru",website:"https://dk-kluchi.yuzhno-sakh.ru/",websiteText:"Официальный сайт",address:"с. Ключи, ул. Советская, 22",president:"",position:"Директор"}},
@@ -440,7 +439,7 @@ const features = [
     {type:"Feature",id:"ch87",geometry:{type:"Point",coordinates:[47.149411,142.76132]},properties:{name:"AirSoftclub65",level:"private",sportType:["airsoft"],phone:"+7‒924‒195‒14‒24",email:"",website:"",websiteText:"Официальный сайт",address:""}},
     {type:"Feature",id:"s1",geometry:{type:"Point",coordinates:[46.942749,142.753698]},properties:{name:"Общественная региональная спортивная организация «Федерация бадминтона Сахалинской области»",level:"social",sportType:["badminton"],phone:"8-900-660-81-12",email:"serdol@mail.ru",website:"",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Емельянова, д. 11, кв. 46"}},
     {type:"Feature",id:"s2",geometry:{type:"Point",coordinates:[46.958164,142.730881]},properties:{name:"Сахалинская региональная общественная организация «Сахалинская федерация баскетбола»",level:"social",sportType:["basketball"],phone:"8-914-756-52-71",email:"sakhfb@yandex.ru",website:"https://sakhalin.russiabasket.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, пр. Коммунистический, д. 49, оф. 311"}},
-    {type:"Feature",id:"s3",geometry:{type:"Point",coordinates:[46.963115,142.715196]},properties:{name:"Сахалинская региональная общественная организация «Федерация бильярдного спорта Сахалинской области»",level:"social",sportType:["billiards"],phone:"8 914-755-74-20",email:"antares@sakhalin.ru",website:"",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Сахалинская, стр. 138 а, оф 7"}},
+    {type:"Feature",id:"s3",geometry:{type:"Point",coordinates:[46.963115,142.715196]},properties:{name:"Региональная общественная спортивная организация «Сахалинская федерация бильярда»",level:"social",sportType:["billiards"],phone:"89147589988",email:"",website:"",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Сахалинская, стр. 138 а, оф 7"}},
     {type:"Feature",id:"s4",geometry:{type:"Point",coordinates:[46.953434,142.760418]},properties:{name:"Региональная общественная организация «Сахалинская федерация волейбола»",level:"social",sportType:["volleyball"],phone:"+74242240163",email:"vc_sakhalin@mail.ru",website:"",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Горького, д. 7/3"}},
     {type:"Feature",id:"s5",geometry:{type:"Point",coordinates:[46.999320,142.731815]},properties:{name:"Региональная физкультурно-спортивная общественная организация «Федерация гандбола Сахалинской области»",level:"social",sportType:["handball"],phone:"",email:"Sakh-handball@mail.ru",website:"",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, пр. Мира, д. 2Б, офис 3"}},
     {type:"Feature",id:"s6",geometry:{type:"Point",coordinates:[46.900361,142.742371]},properties:{name:"Региональное отделение Общероссийской общественной организации «Российская федерация Го» в Сахалинской области",level:"social",sportType:["go"],phone:"",email:"kupriyanov_d@rambler.ru",website:"",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. 2-я Центральная, д. 1Б"}},
@@ -462,16 +461,15 @@ const features = [
     {type:"Feature",id:"s22",geometry:{type:"Point",coordinates:[46.929815,142.744032]},properties:{name:"Сахалинская региональная общественная организация «Спортивная федерация хоккея с мячом»",level:"social",sportType:["hockey"],phone:"",email:"",website:"",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, пр. Мира, д. 428-А, корпус 2"}},
     {type:"Feature",id:"s23",geometry:{type:"Point",coordinates:[46.963331,142.733459]},properties:{name:"Региональная общественная организация «Федерация шахмат Сахалинской области»",level:"social",sportType:["chess"],phone:"",email:"sakh-chess@mail.ru",website:"",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Чехова, д. 4"}},
     {type:"Feature",id:"s24",geometry:{type:"Point",coordinates:[46.953330,142.758262]},properties:{name:"Региональная общественная организация «Сахалинская федерация айкидо»",level:"social",sportType:["aikido"],phone:"",email:"m.vic@mail.ru",website:"",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Горького, д. 7/1"}},
-    {type:"Feature",id:"s25",geometry:{type:"Point",coordinates:[46.958681,142.742523]},properties:{name:"Местная общественная спортивная организация «Федерация бокса г. Южно-Сахалинска»",level:"social",sportType:["box"],phone:"",email:"abramyan.box@mail.ru",website:"",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, пр. Коммунистический, д. 31б/1, офис 101"}},
+    {type:"Feature",id:"s25",geometry:{type:"Point",coordinates:[46.958681,142.742523]},properties:{name:"Местная общественная спортивная организация «Федерация бокса г. Южно-Сахалинска»",level:"social",sportType:["box"],phone:"8-963-289-58-42",email:"abramyan.box@mail.ru",website:"",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, пр. Коммунистический, д. 31б/1, офис 101"}},
     {type:"Feature",id:"s26",geometry:{type:"Point",coordinates:[47.033289,142.715753]},properties:{name:"Автономная некоммерческая организация «Бокс-65»",level:"social",sportType:["box"],phone:"",email:"boxing-65@mail.ru",website:"",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Советская, д. 1, кв. 18"}},
-    {type:"Feature",id:"s27",geometry:{type:"Point",coordinates:[46.965649,142.742595]},properties:{name:"Сахалинская региональная общественная организация «Федерация бокса Сахалинской области»",level:"social",sportType:["box"],phone:"",email:"boxsakhalin@mail.ru",website:"",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Сахалинская, д. 2"}},
+    {type:"Feature",id:"s27",geometry:{type:"Point",coordinates:[46.965649,142.742595]},properties:{name:"Сахалинская региональная общественная организация «Федерация бокса Сахалинской области»",level:"social",sportType:["box"],phone:"89621222228",email:"fedbox@inbox.ru",website:"http://fsbringsakh.narod.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Сахалинская, д. 2"}},
     {type:"Feature",id:"s28",geometry:{type:"Point",coordinates:[46.962297,142.718385]},properties:{name:"Автономная некоммерческая организация Боксерский клуб «Бриллиант»",level:"social",sportType:["box"],phone:"",email:"potapovin@inbox.ru",website:"",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Сентябрьская, д. 16"}},
     {type:"Feature",id:"s29",geometry:{type:"Point",coordinates:[46.962297,142.718385]},properties:{name:"Региональная общественная физкультурно-спортивная организация «Федерация борьбы корэш и борьбы на поясах Сахалинской области»",level:"social",sportType:["kor"],phone:"",email:"",website:"",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Сентябрьская, д. 16"}},
     {type:"Feature",id:"s30",geometry:{type:"Point",coordinates:[46.935796,142.747446]},properties:{name:"Сахалинская региональная спортивная общественная организация «Федерация джиу-джитсу»",level:"social",sportType:["jujutsu"],phone:"",email:"",website:"",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Пуркаева, д. 82, кв. 83"}},
     {type:"Feature",id:"s31",geometry:{type:"Point",coordinates:[46.959511,142.730504]},properties:{name:"Сахалинская региональная общественная организация «Спортивная федерация дзюдо»",level:"social",sportType:["judo"],phone:"",email:"",website:"",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Амурская, д. 62-А"}},
     {type:"Feature",id:"s32",geometry:{type:"Point",coordinates:[46.963392,142.690951]},properties:{name:"Региональная общественная организация «Спортивный клуб «Дзюдокан»",level:"social",sportType:["judo"],phone:"",email:"",website:"",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Брянская, д. 30"}},
-    {type:"Feature",id:"s33",geometry:{type:"Point",coordinates:[46.950857,142.730387]},properties:{name:"Региональная общественная организация «Спортивная федерация каратэ Сахалинской области»",level:"social",sportType:["karate"],phone:"",email:"",website:"",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Ленина, д. 254-В"}},
-    {type:"Feature",id:"s34",geometry:{type:"Point",coordinates:[47.017969,142.717191]},properties:{name:"Сахалинское областное региональное отделение Всероссийской общественной спортивной организации «Федерация всестилевого каратэ России»",level:"social",sportType:["karate"],phone:"",email:"",website:"",websiteText:"Официальный сайт",address:"п/р Луговое, ул. 2-я Пионерская, д. 35, кв. 59"}},
+    {type:"Feature",id:"s33",geometry:{type:"Point",coordinates:[46.950857,142.730387]},properties:{name:"Региональная общественная организация «Спортивная федерация каратэ Сахалинской области»",level:"social",sportType:["karate"],phone:"8(4242)416066",email:"karate@sakhsport.ru",website:"http://karate.sakhsport.ru",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Ленина, д. 254-В"}},
     {type:"Feature",id:"s35",geometry:{type:"Point",coordinates:[46.931877,142.744796]},properties:{name:"Региональная спортивная общественная организация «Сахалинский клуб Кендо»",level:"social",sportType:["kendo"],phone:"",email:"",website:"",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, пр. Мира, д. 426"}},
     {type:"Feature",id:"s36",geometry:{type:"Point",coordinates:[46.936830,142.751677]},properties:{name:"Сахалинская региональная спортивная общественная организация «Ассоциация Кендо Сахалина»",level:"social",sportType:["kendo"],phone:"",email:"",website:"",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Комсомольская, д. 290, кв. 11"}},
     {type:"Feature",id:"s37",geometry:{type:"Point",coordinates:[46.963890,142.706932]},properties:{name:"Сахалинская региональная общественная организация «Сахалинская федерация кикбоксинга и тайского бокса»",level:"social",sportType:["kickboxing"],phone:"",email:"",website:"",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Матросова, д. 10"}},
@@ -497,8 +495,24 @@ const features = [
     {type:"Feature",id:"s57",geometry:{type:"Point",coordinates:[46.944588,142.740834]},properties:{name:"Региональная спортивная общественная организация «Федерация самбо Сахалинской области»",level:"social",sportType:["sambo"],phone:"+7 900 430-56-53",email:"rtbm@mail.ru",website:"",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Пограничная, д. 45"}},
     {type:"Feature",id:"s58",geometry:{type:"Point",coordinates:[46.963337,142.728986]},properties:{name:"Региональная спортивная общественная организация «Сахалинская федерация самбо»",level:"social",sportType:["sambo"],phone:"",email:"",website:"",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Ленина, д. 125, оф. 21"}},
     {type:"Feature",id:"s59",geometry:{type:"Point",coordinates:[46.929040,142.747123]},properties:{name:"Южно-Сахалинская местная общественная организация «Спортивный клуб по спортивной борьбе «Восход»",level:"social",sportType:["sambo"],phone:"+7 (4242) 78-82-72",email:"",website:"",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, пр. Мира, д. 367, кв. 43"}},
-    {type:"Feature",id:"s60",geometry:{type:"Point",coordinates:[46.967475,142.752521]},properties:{name:"Региональная общественная спортивная организация «Сахалинская федерация корейской национальной борьбы ссирым»",level:"social",sportType:["ssireum"],phone:"+7 (914) 755-88-95",email:"sakhalin@ssireum.ru",website:"https://ssireum.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Детская, д. 4"}}
+    {type:"Feature",id:"s60",geometry:{type:"Point",coordinates:[46.967475,142.752521]},properties:{name:"Региональная общественная спортивная организация «Сахалинская федерация корейской национальной борьбы ссирым»",level:"social",sportType:["ssireum"],phone:"+7 (914) 755-88-95",email:"sakhalin@ssireum.ru",website:"https://ssireum.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Детская, д. 4"}},
+    {type:"Feature",id:"s61",geometry:{type:"Point",coordinates:[46.967475,142.752521]},properties:{name:"Региональная физкультурно-спортивная общественная организация «Федерация авиамодельного спорта Сахалинской области»",level:"social",sportType:["aero"],phone:"89242878888",email:"",website:"",websiteText:"Официальный сайт",address:""}},
+    {type:"Feature",id:"s62",geometry:{type:"Point",coordinates:[46.967475,142.752521]},properties:{name:"Региональная общественная спортивная организация «Сахалинская спортивно-техническая федерация автомобильного спорта»",level:"social",sportType:["auto"],phone:"89624165705",email:"",website:"",websiteText:"Официальный сайт",address:""}},
+    {type:"Feature",id:"s63",geometry:{type:"Point",coordinates:[46.967475,142.752521]},properties:{name:"Региональная общественная организация «Федерация лыжных гонок, биатлона и альпинизма Сахалинской области»",level:"social",sportType:["alpi","biathlon"],phone:"89140945656",email:"",website:"",websiteText:"Официальный сайт",address:""}},
+    {type:"Feature",id:"s64",geometry:{type:"Point",coordinates:[46.967475,142.752521]},properties:{name:"Региональная общественная организация «Федерация бодибилдинга Сахалинской области»",level:"social",sportType:["body"],phone:"89248803621",email:"",website:"",websiteText:"Официальный сайт",address:""}},
+    {type:"Feature",id:"s65",geometry:{type:"Point",coordinates:[46.967475,142.752521]},properties:{name:"Региональная общественная организация плавания, водного поло, синхронного плавания, прыжков в воду «Федерация водных видов спорта Сахалинской области»",level:"social",sportType:["pol","sinx","pool","jumpin"],phone:"89147560377",email:"vinokurenkov54@mail.ru",website:"http://www.russwimming.ru/node/1215",websiteText:"Официальный сайт",address:""}},
+    {type:"Feature",id:"s66",geometry:{type:"Point",coordinates:[46.967475,142.752521]},properties:{name:"Сахалинская региональная спортивная общественная организация «Федерация брейкинга»",level:"social",sportType:["breik"],phone:"89241907116",email:"",website:"",websiteText:"Официальный сайт",address:""}},
+    {type:"Feature",id:"s67",geometry:{type:"Point",coordinates:[46.967475,142.752521]},properties:{name:"Региональная общественная спортивная организация «Сахалинская федерация развития гольфа»",level:"social",sportType:["golf"],phone:"89147589988",email:"sakhalingolf@bk.ru",website:"",websiteText:"Официальный сайт",address:""}},
+    {type:"Feature",id:"s68",geometry:{type:"Point",coordinates:[46.967475,142.752521]},properties:{name:"Региональная физкультурно-спортивная общественная организация «Федерация гонок дронов (беспилотных воздушных судов) Сахалинской области»",level:"social",sportType:["dron"],phone:"89242878888",email:"a-verkhoturov@mail.ru",website:"",websiteText:"Официальный сайт",address:""}},
+    {type:"Feature",id:"s69",geometry:{type:"Point",coordinates:[46.967475,142.752521]},properties:{name:"Сахалинская региональная физкультурно-спортивная общественная организация «Федерация гонок с препятствиями»",level:"social",sportType:["runnn"],phone:"89147593900",email:"",website:"",websiteText:"Официальный сайт",address:""}},
+    {type:"Feature",id:"s70",geometry:{type:"Point",coordinates:[46.967475,142.752521]},properties:{name:"Региональная общественная организация «Сахалинская федерация горнолыжного спорта»",level:"social",sportType:["Skiing"],phone:"89244894978",email:"fgss-sakhalin@rambler.ru",website:"",websiteText:"Официальный сайт",address:""}},
+    {type:"Feature",id:"s71",geometry:{type:"Point",coordinates:[46.967475,142.752521]},properties:{name:"Региональная общественная организация «Федерация ездового спорта Сахалинской области»",level:"social",sportType:["dog"],phone:"89147443527",email:"sakhalinfes@gmail.com",website:"http://fes65.ru",websiteText:"Официальный сайт",address:""}},
+    {type:"Feature",id:"s72",geometry:{type:"Point",coordinates:[46.967475,142.752521]},properties:{name:"Сахалинская региональная спортивная общественная организация «Федерация зимнего плавания»",level:"social",sportType:["breik"],phone:"89140965686,81947523809",email:"",website:"",websiteText:"Официальный сайт",address:""}},
+    {type:"Feature",id:"s73",geometry:{type:"Point",coordinates:[46.967475,142.752521]},properties:{name:"Сахалинская региональная Общественная организация «Сахалинская федерация «Кикбоксинга и Тайского бокса»",level:"social",sportType:["kickboxing"],phone:"89621189308",email:"russia.kickboxing@gmail.com",website:"",websiteText:"Официальный сайт",address:""}},
+    {type:"Feature",id:"s74",geometry:{type:"Point",coordinates:[46.967475,142.752521]},properties:{name:"Сахалинская региональная общественная организация «Федерация конного спорта Сахалинской области»",level:"social",sportType:["horsing"],phone:"89990701261",email:"fkss.o@mail.ru",website:"",websiteText:"Официальный сайт",address:""}},
+    {type:"Feature",id:"s75",geometry:{type:"Point",coordinates:[46.967475,142.752521]},properties:{name:"Сахалинская региональная спортивная общественная организация «Федерация зимнего плавания»",level:"social",sportType:["breik"],phone:"89140965686,81947523809",email:"",website:"",websiteText:"Официальный сайт",address:""}},
 ];
+
 
 // ---------- ОБЪЕКТЫ СПОРТА ----------
 const sportObjectsData = [
