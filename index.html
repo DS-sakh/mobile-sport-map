@@ -143,14 +143,29 @@
     let size, speed, color, symbol, rotationSpeed, opacity;
 
     switch(season) {
-        case 'winter':
-            size = 1.5 + Math.random() * 3.5;
-            speed = 0.4 + Math.random() * 1.0;
-            color = `rgba(255,255,255,${0.35 + Math.random()*0.3})`;
-            symbol = null;
-            rotationSpeed = 0;
-            opacity = 0.5;
-            break;
+        case 'winter': {
+    // 3 слоя глубины: дальние мелкие/быстрые, ближние крупные/медленные
+    const layer = Math.random();          // 0..1
+    if (layer < 0.5) {                     // дальний план — мелкие
+        size   = 2 + Math.random() * 2;
+        speed  = 0.8 + Math.random() * 1.2;
+        opacity = 0.6;
+    } else if (layer < 0.85) {             // средний
+        size   = 4 + Math.random() * 3;
+        speed  = 0.5 + Math.random() * 0.8;
+        opacity = 0.85;
+    } else {                               // ближний — крупные, медленные
+        size   = 7 + Math.random() * 5;
+        speed  = 0.3 + Math.random() * 0.5;
+        opacity = 1;
+    }
+    // голубовато-белый, всегда яркий
+    const b = 200 + Math.floor(Math.random() * 55);
+    color = `rgba(${b}, ${b + 10}, 255, ${opacity})`;
+    symbol = null;
+    rotationSpeed = (Math.random() - 0.5) * 0.8;
+    break;
+}
         case 'spring':
             size = 3 + Math.random() * 5;
             speed = 0.3 + Math.random() * 0.8;
@@ -207,7 +222,7 @@
     function getParticleCount() {
     const season = getSeason();
     switch(season) {
-        case 'winter': return 35;   // было 100
+        case 'winter': return 140;   // было 100
         case 'spring': return 20;   // было 60
         case 'summer': return 25;   // было 80
         case 'autumn': return 18;   // было 50
@@ -220,13 +235,53 @@
         ctx.globalAlpha = p.opacity;
         const season = getSeason();
         if (season === 'winter') {
-            ctx.shadowColor = 'rgba(255,255,255,0.3)';
-            ctx.shadowBlur = 4;
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rotation * Math.PI / 180);
+    const r = p.size / 2;
+
+    // 1) мягкое голубое свечение — «выталкивает» снежинку с любого фона
+    ctx.shadowColor = 'rgba(120, 190, 255, 0.95)';
+    ctx.shadowBlur  = 10;
+
+    // 2) тёмный контур-подложка (тонкий) — даёт контраст на белом
+    ctx.strokeStyle = 'rgba(40, 80, 130, 0.35)';
+    ctx.lineWidth   = 2.4;
+    ctx.lineCap     = 'round';
+    for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        ctx.stroke();
+    }
+
+    // 3) сам белый луч поверх
+    ctx.strokeStyle = p.color;
+    ctx.fillStyle   = p.color;
+    ctx.lineWidth   = 1.4;
+    for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        ctx.stroke();
+
+        const bx = Math.cos(a) * r * 0.6;
+        const by = Math.sin(a) * r * 0.6;
+        for (let s = -1; s <= 1; s += 2) {
             ctx.beginPath();
-            ctx.arc(p.x, p.y, p.size / 2, 0, Math.PI * 2);
-            ctx.fillStyle = p.color;
-            ctx.fill();
-        } 
+            ctx.moveTo(bx, by);
+            ctx.lineTo(
+                bx + Math.cos(a + s * 0.55) * r * 0.35,
+                by + Math.sin(a + s * 0.55) * r * 0.35
+            );
+            ctx.stroke();
+        }
+    }
+    ctx.beginPath();
+    ctx.arc(0, 0, Math.max(1.5, r * 0.28), 0, Math.PI * 2);
+    ctx.fill();
+}
         else if (season === 'spring') {
             ctx.translate(p.x, p.y);
             ctx.rotate(p.rotation * Math.PI / 180);
@@ -268,12 +323,12 @@
     }
 
     function updateParticle(p) {
-        const season = getSeason();
-        p.y += p.speed;
-        p.x += p.wind * 0.5 + Math.sin(p.y * 0.01) * 0.2;
-        if (season === 'spring' || season === 'autumn') {
-            p.rotation += p.rotationSpeed;
-        }
+    const season = getSeason();
+    p.y += p.speed;
+    p.x += p.wind * 0.5 + Math.sin(p.y * 0.015 + p.twinklePhase) * 0.4;
+    if (season === 'spring' || season === 'autumn' || season === 'winter') {
+        p.rotation += p.rotationSpeed;
+    }
         if (season === 'summer') {
             p.twinklePhase += p.twinkleSpeed;
         }
@@ -323,7 +378,7 @@ const SPORT_TYPES={'health':'Оздоровительная гимнастика
 const features = [
     {type:"Feature",id:"mun1",geometry:{type:"Point",coordinates:[46.953131,142.758209]},properties:{name:"МАУ ДО СШОР по греко-римской борьбе города Южно-Сахалинска",level:"local",sportType:["taekwondo","wrestling","judo"],phone:"+7 (4242) 72-00-68",email:"",website:"http://www.xn--80abf7bkbdf1bw.xn--p1acf/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Горького 7/1",president:"Глухов В.А.",position:"Директор"}},
     {type:"Feature",id:"mun2",geometry:{type:"Point",coordinates:[47.050627,142.723910]},properties:{name:"МАУ ДО СШОР по греко-римской борьбе города Южно-Сахалинска",level:"local",sportType:["taekwondo","wrestling","judo"],phone:"+7 (4242) 72-00-68",email:"",website:"http://www.xn--80abf7bkbdf1bw.xn--p1acf/",websiteText:"Официальный сайт",address:"пл.р. Ново-Александровск, пер. Александра Матросова 13",president:"Глухов В.А.",position:"Директор"}},
-    {type:"Feature",id:"mun3",geometry:{type:"Point",coordinates:[46.960414,142.754864]},properties:{name:"МАУ ДО СШ по плаванию города Южно-Сахалинска",level:"local",sportType:["swimming","gymnastics","pool","shooting","tennis","table tennis","hockey"],phone:"+7 (4242) 22-79-65",email:"swimmingschool65@mail.ru",website:"https://swimming-school.yuzhno-sakh.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, Коммунистический проспект 3",president:"Куряев А.Р.",position:"Директор"}},
+    {type:"Feature",id:"mun3",geometry:{type:"Point",coordinates:[46.960414,142.754864]},properties:{name:"МАУ ДО СШ города Южно-Сахалинска",level:"local",sportType:["swimming","gymnastics","pool","shooting","tennis","table tennis","hockey"],phone:"+7 (4242) 22-79-65",email:"swimmingschool65@mail.ru",website:"https://swimming-school.yuzhno-sakh.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, Коммунистический проспект 3",president:"Куряев А.Р.",position:"Директор"}},
     {type:"Feature",id:"mun4",geometry:{type:"Point",coordinates:[46.952782,142.723578]},properties:{name:"МАУ Спорт",level:"local",sportType:["football","fitness"],phone:"+7 (4242) 51-54-36",email:"sportsakh@mail.ru",website:"https://mausport.yuzhno-sakh.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Деповская 1",president:"Каркула Э.Н.",position:"Директор"}},
     {type:"Feature",id:"mun12",geometry:{type:"Point",coordinates:[47.017796,142.713582]},properties:{name:"МАУ Спорт",level:"local",sportType:["football","fitness"],phone:"+7 (4242) 51-54-36",email:"sportsakh@mail.ru",website:"https://mausport.yuzhno-sakh.ru/",websiteText:"Официальный сайт",address:"г. Южно-Сахалинск, ул. Дружбы 73",president:"Каркула Э.Н.",position:"Директор"}},
     {type:"Feature",id:"mun13",geometry:{type:"Point",coordinates:[47.054845,142.731170]},properties:{name:"МАУ Спорт",level:"local",sportType:["football","fitness"],phone:"+7 (4242) 51-54-36",email:"sportsakh@mail.ru",website:"https://mausport.yuzhno-sakh.ru/",websiteText:"Официальный сайт",address:"пл. р. Ново-Александровск, Железнодорожный пер. 12/1",president:"Каркула Э.Н.",position:"Директор"}},
